@@ -1,0 +1,7 @@
+Procedencia de los sonidos
+
+c_*  : sacados del cortometraje El pastor de Trevejo (solo ambiente y efectos, sin voces).
+resto: grabaciones CC0 (dominio público) de Kenney (kenney.nl), OpenGameArt y Freesound,
+       reunidas en el paquete game-sound-effects, más golpes y subidas CC0 del paquete
+       _fastmotion/sfx y dos llamadas a la puerta CC0 de media-cut-workbench-sounds-sfx.
+Todos recortados, igualados de volumen y pasados a MP3 mono.

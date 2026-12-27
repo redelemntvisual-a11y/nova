@@ -22,10 +22,7 @@ const Espejo = (() => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ uniforms: un, vertexShader: VS, fragmentShader: FS, side: doble ? 2 : 0, transparent: !esp, depthWrite: esp, blending: esp ? THREE.NoBlending : THREE.AdditiveBlending }));
       m.position.set(x, y, z); m.rotation.y = ry; padre.add(m); const e = { m, un, r: Math.hypot(w, h) / 2, w, h, esp, doble, fu, id, tapado: false }; lista.push(e); return e; };
 
-    poner(scene, 8.574, 1.55, 1.3, .6, .7, { ry: Math.PI / 2, esp: true, id: 'bano' });
-    poner(scene, 5.7135, .88, 1.025, 1.1, .6, { ry: -Math.PI / 2, fu: .13, id: 'tele' });
-    poner(C.horno, 0, .25, .0262, .7, .4, { fu: .12, id: 'horno' });
-    [C.hoja, C.hoja2].forEach(g => poner(g, 0, .625, .325, .55, 1.15, { ry: Math.PI / 2, fu: .1, doble: true, id: 'ventana' }));
+    C.espejos.forEach(e => poner(e.padre || scene, e.x, e.y, e.z, e.w, e.h, e));
     C.cristales.forEach(([g, w, h]) => poner(g, 0, 0, .014, w, h, { fu: .06, id: 'cuadro' }));
 
     const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), c0 = V(), nn = V(), p = V(), v = V(), t = V(), esf = new THREE.Sphere(), pl = new THREE.Plane(), v4 = new THREE.Vector4(), qq = new THREE.Vector4(), rot = new THREE.Matrix4(), look = V();

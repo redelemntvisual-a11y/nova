@@ -2,8 +2,8 @@
 // los rincones y grano. No depende de la distribución de la casa salvo por FUERA (límites).
 const Luz = (() => {
   const NIVEL = { // pasos de niebla, muestras de oclusión, pasos de reflejo, suavizado de bordes, escala
-    alta: { vol: 22, ao: 12, ssr: 26, ms: 4, esc: 1, motas: 500 },
-    movil: { vol: 11, ao: 6, ssr: 0, ms: 2, esc: .9, motas: 160 },
+    alta: { vol: 22, ao: 12, ssr: 26, ms: 4, esc: 1, motas: 500, dof: 20 },
+    movil: { vol: 11, ao: 6, ssr: 0, ms: 2, esc: .9, motas: 160, dof: 8 },
   };
   const VS = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
   const COMUN = `
@@ -29,7 +29,7 @@ const Luz = (() => {
                  mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
     float libre(vec3 p){ if (conS < .5) return 1.; vec4 s = mSom * vec4(p, 1.); s.xyz /= s.w; if (s.x < 0. || s.x > 1. || s.y < 0. || s.y > 1.) return 1.; return step(s.z - .003, unpackRGBAToDepth(texture2D(tSom, s.xy))); }
     // FUERA: 1 si el punto no está dentro de la casa
-    float fuera(vec3 p){ bool d = (p.x > -.1 && p.x < 7. && p.z > -.7 && p.z < 5.05 && p.y < 2.9) || (p.x > 5.9 && p.x < 15.7 && p.z > -.7 && p.z < 5.6 && p.y < 5.8) || (p.x > 6.9 && p.x < 11.1 && p.z > 3. && p.z < 6.9 && p.y < 2.8); return d ? 0. : 1.; }
+    float fuera(vec3 p){ bool d = p.x > -.05 && p.x < 11.05 && p.z > -3.8 && p.z < 17.05 && (p.y < 2.75 || (p.y < 5.6 && (p.x < 9.05 || p.z < 11.5))); return d ? 0. : 1.; }
     void main(){
       vec2 uc = cen(u); float d = prof(uc); vec3 p = vista(uc, d); float ao = 1.; float n0 = ruido(gl_FragCoord.xy);
       if (d < 1. && -p.z < 26.) {
@@ -55,10 +55,10 @@ const Luz = (() => {
     float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1,0)), f.x), mix(h2(i + vec2(0,1)), h2(i + vec2(1,1)), f.x), f.y); }
     void main(){
       gl_FragColor = vec4(0.); vec2 uc = cen(u); float d = prof(uc); if (d >= 1.) return; vec3 p = vista(uc, d), w = (cM * vec4(p, 1.)).xyz;
-      bool b0 = abs(w.y) < .004, b1 = abs(w.y - 2.9) < .004, ex = w.y < -.01 && w.y > -.13 && (w.z > 5.05 || w.x < -.1); if (!b0 && !b1 && !ex || -p.z > 22.) return;
+      bool b0 = abs(w.y) < .004, b1 = abs(w.y - 2.9) < .004, ex = w.y < -.01 && w.y > -.13 && (w.x < -.05 || w.x > 11.05 || w.z < -3.8 || w.z > 17.05); if (!b0 && !b1 && !ex || -p.z > 22.) return;
       vec3 n = normalDe(uc, p); if (dot(mat3(cM) * n, vec3(0., 1., 0.)) < .9) return;
-      bool gres = b0 && ((w.x > 7. && w.z > 3.2) || (w.x > 8.5 && w.z < 1.8 && w.x < 11.));
-      float gl = ex ? mojado * smoothstep(.35, .7, n2(w.xz * 1.3)) : gres ? .85 : .5; if (gl < .02) return;
+      bool gres = b0 && w.z > 2. && w.z < 11.5, taller = b0 && w.z > 11.5;
+      float gl = ex ? mojado * smoothstep(.35, .7, n2(w.xz * 1.3)) : gres ? .85 : taller ? .22 : .5; if (gl < .02) return;
       float ro = ex ? .012 : gres ? .012 : .03; vec2 on = vec2(n2(w.xz * 9.) - .5, n2(w.zx * 9. + 7.) - .5) * ro + (vec2(h2(gl_FragCoord.xy + t), h2(gl_FragCoord.yx - t)) - .5) * ro * 1.5;
       vec3 N = normalize(mat3(vM) * normalize(vec3(on.x, 1., on.y))), V = normalize(p), r = reflect(V, N); float F = .1 + .9 * pow(1. - max(dot(-V, N), 0.), 4.);
       float jt = ruido(gl_FragCoord.xy), za = 0.; vec3 q = p; bool ok = false; vec2 s = u;
@@ -89,6 +89,16 @@ const Luz = (() => {
       float g = h(gl_FragCoord.xy + fract(t * 7.13) * 913.) + h(gl_FragCoord.xy + fract(t * 3.71) * 517.) - 1.; float y = dot(gl_FragColor.rgb, vec3(.3, .59, .11));
       gl_FragColor.rgb += g * (.007 + .022 * sqrt(max(y, 0.)) * (1. - y)); }`;
 
+  // enfoque: distancia de lo que hay en el centro, suavizada en el tiempo (el ojo tarda un poco en acomodar)
+  const FS_FOCO = `varying vec2 u; uniform sampler2D tA, tDepth; uniform mat4 iP; uniform float paso;
+    float zz(vec2 q){ float d = texture2D(tDepth, q).x * 2. - 1.; return -1. / (iP[2][3] * d + iP[3][3]); }
+    void main(){ float s = 0., W = 0.; for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { vec2 o = vec2(float(i), float(j)); float w = exp(-dot(o, o) * .3); s += w / clamp(abs(zz(.5 + o * vec2(.018, .03))), .2, 300.); W += w; } float n = s / W, a = texture2D(tA, vec2(.5)).x; gl_FragColor = vec4(a > 0. && a < 9. ? mix(a, n, paso) : n, 0., 0., 1.); }`;
+  const FS_DOF = `varying vec2 u; uniform sampler2D tCol, tDepth, tFoco; uniform mat4 iP; uniform vec2 px; uniform float esc;
+    float zz(vec2 q){ float d = texture2D(tDepth, q).x * 2. - 1.; return abs(-1. / (iP[2][3] * d + iP[3][3])); }
+    void main(){ float f = texture2D(tFoco, vec2(.5)).x, z = zz(u), e = 1. / z - f; float c = clamp((abs(e) - .1 - f * .12) * (e > 0. ? .0042 : .0075), 0., .0085) * esc; vec3 s = min(texture2D(tCol, u).rgb, vec3(20.)); float W = 1.; vec3 b = s;
+      if (c > .0006) for (int i = 0; i < NDOF; i++) { float r = sqrt((float(i) + .5) / float(NDOF)), a = float(i) * 2.39996; vec2 q = u + vec2(cos(a) * px.x / px.y, sin(a)) * r * c; float zq = zz(q), k = abs(1. / zq - f) > .1 || zq > z * .92 ? 1. : 0.; k *= zq < z * .8 ? .25 : 1.; b += min(texture2D(tCol, q).rgb, vec3(20.)) * k; W += k; }
+      gl_FragColor = vec4(b / W, 1.); }`;
+
   const crear = (ren, scene, cam, C) => {
     const L = C.L, gl = ren.getContext(), puede = ren.capabilities.isWebGL2 && !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
     const esc = new THREE.Scene(), oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; esc.add(quad);
@@ -108,9 +118,10 @@ const Luz = (() => {
     const plano = (w, h) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false });
     const talla = () => { if (!q) return; const s = ren.getDrawingBufferSize(V2()), w = Math.max(64, Math.round(s.x * q.esc * factor)), h = Math.max(64, Math.round(s.y * q.esc * factor)); if (w === W && h === H && rt.col) return; tira(); W = w; H = h;
       rt.col = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: q.ms }); rt.col.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
-      const a = w >> 1, b = h >> 1; rt.aire = plano(a, b); rt.tmp = plano(a, b); if (q.ssr) rt.suelo = plano(a, b); rt.bri = []; for (let i = 0, x = a, y = b; i < 6 && Math.min(x, y) > 6; i++, x >>= 1, y >>= 1) rt.bri.push(plano(x, y)); };
+      const a = w >> 1, b = h >> 1; rt.dof = plano(w, h); rt.f1 = plano(1, 1); rt.f2 = plano(1, 1); rt.aire = plano(a, b); rt.tmp = plano(a, b); if (q.ssr) rt.suelo = plano(a, b); rt.bri = []; for (let i = 0, x = a, y = b; i < 6 && Math.min(x, y) > 6; i++, x >>= 1, y >>= 1) rt.bri.push(plano(x, y)); };
     const poner = n => { nivel = n; tira(); W = 0; Object.values(mt).forEach(m => m.dispose()); mt = {}; q = puede ? NIVEL[n] : null; if (motas) motas.visible = !!q; if (!q) return;
       mt.aire = sh(FS_AIRE, uA, { NAO: q.ao, NVOL: q.vol }); if (q.ssr) mt.suelo = sh(FS_SUELO, uS, { NSSR: q.ssr });
+      mt.foco = sh(FS_FOCO, { tA: U(null), tDepth: cUn.tDepth, iP: cUn.iP, paso: U(1) }); mt.dof = sh(FS_DOF, { tCol: U(null), tDepth: cUn.tDepth, tFoco: U(null), iP: cUn.iP, px: cUn.px, esc: U(1) }, { NDOF: q.dof });
       mt.limpia = sh(FS_LIMPIA, { tA: U(null), tDepth: cUn.tDepth, iP: cUn.iP, dir: U(V2()) }); mt.baja = sh(FS_BAJA, { tA: U(null), px: U(V2()), corte: U(0) }); mt.sube = sh(FS_SUBE, { tA: U(null), px: U(V2()), k: U(1) }, null, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true });
       mt.fin = sh(FS_FIN, { tCol: U(null), tAire: U(null), tSuelo: U(VAC), tBri: U(null), tDepth: cUn.tDepth, iP: cUn.iP, pm: U(V2()), t: cUn.t, conSuelo: U(0) }, null, { toneMapped: true }); hazMotas(q.motas); talla(); };
     const pasa = (m, a) => { quad.material = m; ren.setRenderTarget(a); ren.render(esc, oc); };
@@ -134,11 +145,12 @@ const Luz = (() => {
       ren.setRenderTarget(rt.col); ren.render(scene, cam); at.autoUpdate = true;
       cUn.tDepth.value = rt.col.depthTexture; cUn.px.value.set(1 / W, 1 / H); uA.escY.value = cam.projectionMatrix.elements[5] * .5;
       const so = f.shadow.map; uA.conS.value = so && f.intensity > 0 ? 1 : 0; if (so) { uA.tSom.value = so.texture; uA.mSom.value = f.shadow.matrix; } luces();
-      const l = L.luna, alba = C.momento === 'alba'; uA.bruma.value.set(l.color.r, l.color.g, l.color.b).multiplyScalar(l.intensity * (alba ? .0035 : .006)); uS.mojado.value = alba ? .7 : 1;
+      const l = L.luna, alba = C.momento === 'alba'; uA.bruma.value.set(l.color.r, l.color.g, l.color.b).multiplyScalar(lp.x > 60 ? 0 : l.intensity * (alba ? .0035 : .006)); uS.mojado.value = alba ? .7 : 1;
       pasa(mt.aire, rt.aire); limpiar(rt.aire); if (q.ssr) { uS.tCol.value = rt.col.texture; pasa(mt.suelo, rt.suelo); limpiar(rt.suelo); }
       let s = rt.col; const b = mt.baja.uniforms; rt.bri.forEach((r, i) => { b.tA.value = s.texture; b.px.value.set(1 / s.width, 1 / s.height); b.corte.value = i ? 0 : 1.1; pasa(mt.baja, r); s = r; });
       const e = mt.sube.uniforms, ac = ren.autoClear; ren.autoClear = false; for (let i = rt.bri.length - 1; i > 0; i--) { const r = rt.bri[i]; e.tA.value = r.texture; e.px.value.set(1 / r.width, 1 / r.height); e.k.value = .8; pasa(mt.sube, rt.bri[i - 1]); } ren.autoClear = ac;
-      const u = mt.fin.uniforms; u.tCol.value = rt.col.texture; u.tAire.value = rt.aire.texture; u.tBri.value = rt.bri[0].texture; u.pm.value.set(2 / W, 2 / H); u.conSuelo.value = q.ssr ? 1 : 0; if (q.ssr) u.tSuelo.value = rt.suelo.texture; pasa(mt.fin, null); };
+      { const f = mt.foco.uniforms, d = mt.dof.uniforms, t = performance.now(); f.tA.value = rt.f1.texture; f.paso.value = Math.min(1, (t - (A.tf || 0)) * .006); A.tf = t; pasa(mt.foco, rt.f2); [rt.f1, rt.f2] = [rt.f2, rt.f1]; d.tCol.value = rt.col.texture; d.tFoco.value = rt.f1.texture; pasa(mt.dof, rt.dof); }
+      const u = mt.fin.uniforms; u.tCol.value = rt.dof.texture; u.tAire.value = rt.aire.texture; u.tBri.value = rt.bri[0].texture; u.pm.value.set(2 / W, 2 / H); u.conSuelo.value = q.ssr ? 1 : 0; if (q.ssr) u.tSuelo.value = rt.suelo.texture; pasa(mt.fin, null); };
     return A;
   };
   return { crear };
