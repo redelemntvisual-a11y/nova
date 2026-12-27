@@ -1,0 +1,60 @@
+:root{color-scheme:dark;--n:#030a14;--a:#7fc4d6;--t:#e9f1f2;--s:#ffb27a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--n);color:var(--t);font:17px/1.5 Spectral,Georgia,serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--s);outline-offset:3px}
+#vin{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,3,10,.72) 100%)}
+#barras i{position:fixed;left:0;right:0;height:0;background:#000;transition:height .8s;pointer-events:none}
+#barras i:first-child{top:0}#barras i:last-child{bottom:0}
+.cine #barras i{height:9vh}
+#mira{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;opacity:.35;pointer-events:none}
+#mira.on{opacity:1;transform:scale(1.8)}
+#obj{position:fixed;left:24px;top:18px;margin:0;max-width:min(calc(100vw - 190px),420px);text-shadow:0 1px 6px #000;opacity:0;transition:opacity .8s;pointer-events:none}
+#obj.on{opacity:.92}
+#cob{position:fixed;right:24px;top:18px;margin:0;font-size:15px;color:var(--a);text-shadow:0 1px 6px #000;pointer-events:none}
+#usar{position:fixed;left:50%;top:56%;transform:translateX(-50%);padding:6px 18px;background:rgba(3,10,20,.72);border-radius:22px;opacity:0;pointer-events:none;white-space:nowrap}
+#usar.on{opacity:1}
+.tac #usar.on{pointer-events:auto;top:auto;bottom:calc(34vh);background:var(--t);color:var(--n)}
+#dlg{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);width:min(720px,calc(100vw - 32px));text-align:center;text-shadow:0 1px 3px #000,0 0 12px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+#dlg.on{opacity:1}
+#quien{color:var(--s);font-weight:600}#dlg.pen #quien{color:var(--a)}#dlg.pen #txt{font-style:italic}
+#txt{margin:0;font-size:clamp(17px,2.1vw,22px);line-height:1.4}
+#ops{display:grid;gap:6px;margin-top:10px;justify-items:center}
+#ops button{pointer-events:auto;padding:6px 18px;background:rgba(3,10,20,.82);border-radius:22px;text-align:left}
+#ops button:hover{background:var(--t);color:var(--n);text-shadow:none}
+#ops b{color:var(--s);margin-right:10px}
+.tac #ops b{display:none}
+#negro{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;display:grid;place-items:center;text-align:center;padding:24px}
+#carta{margin:0;font-size:clamp(20px,3vw,30px);max-width:26em;white-space:pre-line}
+#papel{position:fixed;inset:0;background:rgba(1,5,12,.82);display:grid;place-content:center;justify-items:center;gap:14px;padding:16px}
+#hoja{width:min(560px,calc(100vw - 32px));max-height:74vh;overflow:auto;background:#dcd8cc;color:#1b1a18;padding:clamp(20px,4vw,40px);font:17px/1.55 "Courier Prime",Courier,monospace;transform:rotate(-.6deg)}
+#hoja.img{padding:0;background:none;transform:none}#hoja img{display:block;max-width:100%;max-height:70vh;margin:auto}
+#hoja p{margin:0 0 1em}#hoja h2{font:inherit;font-weight:700;margin:0 0 1em}
+#hoja p:last-child{margin:0}
+#cerrar{padding:6px 22px;background:var(--t);color:var(--n);border-radius:22px}
+#mirilla{position:fixed;inset:0;background:#000;display:grid;place-items:center}
+#ojo{width:min(78vh,88vw);border-radius:50%;margin-bottom:14vh}
+#menu{position:fixed;inset:0;overflow:auto;display:grid;align-items:center;background:linear-gradient(90deg,rgba(2,8,18,.94),rgba(2,8,18,.62) 55%,transparent)}
+#menu>div{max-width:560px;padding:28px clamp(20px,6vw,90px);box-sizing:content-box}
+h1{font-size:clamp(36px,6vw,60px);line-height:1.02;font-weight:600;margin:0 0 14px}
+.sub{font-size:19px;margin:0 0 22px;max-width:30em}
+.bot{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.bot button{padding:8px 30px;font-size:19px;border-radius:26px;background:var(--s);color:#1c0d04;font-weight:600}
+.bot button+button{background:rgba(127,196,214,.2);color:var(--t)}
+.ctl{margin:0 0 18px;font-size:16px;color:#c4d6da}.ctl b{color:var(--t)}
+.aj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;font-size:15px}
+.aj input[type=range]{display:block;width:100%;height:30px;accent-color:var(--s)}
+.ck{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:20px;height:20px;accent-color:var(--s)}
+.nota{font-size:14px;color:#9db3b9;margin:12px 0 0}
+#tactil{display:none}
+.tac.jug #tactil{display:block}
+#palo{position:fixed;left:26px;bottom:26px;width:120px;height:120px;border-radius:50%;background:rgba(200,230,240,.1);border:1px solid rgba(200,230,240,.3);touch-action:none}
+#palo i{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:rgba(220,240,245,.45);pointer-events:none}
+#tactil button{position:fixed;right:22px;padding:0 16px;background:rgba(3,10,20,.6);border-radius:22px;border:1px solid rgba(200,230,240,.3);font-size:15px}
+#tlin{bottom:40px}#tpau{top:52px}
+.tac #dlg{bottom:160px}
+#carga{position:fixed;inset:auto 24px 18px auto;margin:0;font-size:15px;color:var(--a)}
+@media(max-width:700px){#menu{background:rgba(2,8,18,.8)}.aj{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
