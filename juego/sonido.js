@@ -57,3 +57,21 @@ const Son = {
   pajaro() { const b = 2300 + Math.random() * 1500, n = 2 + Math.random() * 4 | 0; for (let i = 0; i < n; i++) this.tono(b * (1 + Math.random() * .2), .09, .02, { fin: b * 1.3, ret: i * .14 }); },
   tecla() { this.ruido(.035, 'bandpass', 1700 + Math.random() * 900, .3, { q: 2 }); }
 };
+// Sonidos con posición: se oyen a un lado, lejos o detrás de una pared.
+Object.assign(Son, {
+  en(x, y, z, f, oido) { // oido = {x,y,z,yaw}
+    const c = this.ctx; if (!c) return; const dx = x - oido.x, dz = z - oido.z, d = Math.hypot(dx, dz, (y - oido.y) * 1.6), lado = (dx * Math.cos(oido.yaw) - dz * Math.sin(oido.yaw)) / Math.max(d, .4);
+    const g = c.createGain(), lp = c.createBiquadFilter(), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); g.gain.value = 1.25 / (1 + d * .22); lp.type = 'lowpass'; lp.frequency.value = Math.max(420, 9000 / (1 + d * .8)); if (p.pan) p.pan.value = Math.max(-.9, Math.min(.9, lado));
+    g.connect(lp); lp.connect(p); p.connect(this.out); const real = this.out; this.out = g; try { f(); } finally { this.out = real; } setTimeout(() => p.disconnect(), 9000);
+  },
+  bucle(n, tipo, f, q) { this.b = this.b || {}; if (!this.b[n]) this.b[n] = this.capa(tipo, f, 0, q); return this.b[n]; },
+  agua(v) { if (this.ctx) this.rampa(this.bucle('agua', 'highpass', 1500).g.gain, v * .11, .3); },
+  tele(v) { if (!this.ctx) return; const b = this.bucle('tele', 'bandpass', 700, 2.5); this.rampa(b.g.gain, v * (.05 + Math.random() * .16), .12); b.f.frequency.setTargetAtTime(380 + Math.random() * 900, this.ctx.currentTime, .04); },
+  madera() { this.ruido(.12, 'lowpass', 700, .3); this.tono(140, .09, .16, { fin: 90 }); },
+  cajon() { this.ruido(.3, 'bandpass', 500, .22, { q: 1.5, a: .1 }); this.ruido(.06, 'lowpass', 600, .3, { ret: .28 }); },
+  muelles() { this.ruido(.35, 'lowpass', 420, .3, { a: .06 }); this.tono(210, .16, .03, { tipo: 'triangle', fin: 150, ret: .08 }); },
+  cisterna() { this.clic(); this.ruido(3.6, 'bandpass', 900, .3, { q: .8, a: .25, fin: 340 }); },
+  respira(v = 1) { this.ruido(1.1, 'bandpass', 620, .16 * v, { q: 2.2, a: .55, fin: 480 }); this.ruido(1.3, 'bandpass', 420, .2 * v, { q: 2, a: .35, fin: 260, ret: 1.35 }); },
+  crujido() { this.tono(92 + Math.random() * 30, .28, .06, { tipo: 'sawtooth', fin: 70, a: .06 }); this.ruido(.1, 'bandpass', 480, .12, { q: 5, ret: .06 }); },
+  chirrido() { for (let i = 0; i < 9; i++) this.tono(260 + i * 22 + Math.random() * 30, .16, .035, { tipo: 'sawtooth', fin: 250 + i * 25, ret: i * .13, a: .03 }); }
+});

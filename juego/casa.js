@@ -121,7 +121,7 @@ const Casa = (() => {
     puertas[id] = { g, giro, a: 0, obj: 0, c: col(x0, x1, y, y + 2.05, z - .04, z + .04), x: (x0 + x1) / 2, y: y + 1.05, z };
   };
   mat('puertaE', { color: 0x4a2c1b, map: T.madera });
-  puerta('entrada', 4.6, 5.5, 0, 5, 1.75, M.puertaE); puerta('cocina', 7.6, 8.5, 0, 3.2, -1.7); puerta('bano', 9.2, 10, 0, 1.8, 1.6); puerta('dorm', 8, 8.9, P1, 1.7, -1.65);
+  puerta('entrada', 4.6, 5.5, 0, 5, 1.75, M.puertaE); puerta('cocina', 7.6, 8.5, 0, 3.2, -1.7); puerta('bano', 9.2, 10, 0, 1.8, 1.6); puerta('dorm', 8, 8.9, P1, 1.7, 1.65);
   [[5.92, 6.08, 0, 2.05, 1.93, 2], [5.92, 6.08, 0, 2.05, 3, 3.07], [5.92, 6.08, 2.05, 2.12, 1.93, 3.07]].forEach(a => dec(...a, M.madera));
 
   // ---------- salón ----------
@@ -153,18 +153,16 @@ const Casa = (() => {
   dec(1.7, 4.4, 0, .012, 1.3, 3.3, M.alfombra);
   box(1.4, 3.4, 0, 2.05, 4.65, 4.94, M.mesa); for (let r = 0; r < 4; r++) { dec(1.45, 3.35, .12 + r * .48, .52 + r * .48, 4.63, 4.655, M.negro); let x = 1.5; while (x < 3.25) { const w = .025 + R() * .035, h = .2 + R() * .13; if (R() > .12) dec(x, x + w, .12 + r * .48, .12 + r * .48 + h, 4.58, 4.65, [M.sangre, M.manta, M.papel, M.olivo, M.mesa, M.metal][R() * 6 | 0]); x += w + .004; } }
   box(5.55, 5.94, 0, .5, .3, 1.75, M.mesab); dec(5.72, 5.76, .56, 1.2, .45, 1.6, M.negro); dec(5.7, 5.85, .5, .56, .9, 1.15, M.negro);
-  cil(4.9, .02, .5, .14, .14, .03, M.negro); cil(4.9, .85, .5, .012, .012, 1.65, M.metal); cil(4.9, 1.72, .5, .17, .07, .16, M.bomb).castShadow = false; col(4.8, 5, 0, 1.7, .4, .6);
+  cil(4.9, .02, .5, .14, .14, .03, M.negro); cil(4.9, .85, .5, .012, .012, 1.65, M.metal); const pantalla2 = cil(4.9, 1.72, .5, .17, .07, .16, M.bomb); pantalla2.castShadow = false; col(4.8, 5, 0, 1.7, .4, .6);
   const cuadro = (x, y, z, ry, w, h, t) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); dec(-w / 2 - .03, w / 2 + .03, -h / 2 - .03, h / 2 + .03, -.012, .008, M.negro, g); const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t })); p.position.z = .01; g.add(p); return g; };
   cuadro(5.93, 2.32, 2.5, -Math.PI / 2, .5, .2, T.monte); cuadro(4.1, 1.6, 4.94, Math.PI, .55, .4, T.monte); cuadro(6.9, 1.6, 1.86, 0, .4, .3, T.monte); cuadro(11, 1.6, 3.14, Math.PI, .4, .3, T.foto); cuadro(10.4, P1 + 1.6, 1.64, Math.PI, .45, .34, T.monte);
   // ---------- cocina ----------
   const mc = M.blanco;
-  box(10.4, 10.95, 0, .88, 4.3, 6.75, mc); dec(10.36, 10.95, .88, .92, 4.28, 6.75, M.piedra); [4.8, 5.4, 6].forEach(z => dec(10.37, 10.4, .3, .65, z, z + .02, M.metal)); dec(10.55, 10.85, .915, .925, 5.3, 5.8, M.metal); dec(10.84, 10.87, .92, 1.15, 5.54, 5.57, M.metal);
-  dec(10.6, 10.95, 1.5, 2.2, 4.0, 4.9, mc);
-  box(7.05, 7.65, 0, 2.2, 5.9, 6.75, mc); dec(7.65, 7.665, .8, 1.35, 5.95, 6.7, M.negro); dec(7.67, 7.69, 1.28, 1.31, 6, 6.65, M.metal); box(7.05, 7.65, 0, 2.2, 5, 5.88, mc); dec(7.66, 7.69, .9, 1.3, 5.1, 5.13, M.metal);
+  dec(10.36, 10.95, .88, .92, 4.28, 6.75, M.piedra); dec(10.84, 10.87, .92, 1.15, 5.54, 5.57, M.metal);
   pl(.5, .25, new THREE.MeshLambertMaterial({ map: T.comic }), 8.88, 1.25, 3.256); dec(8.85, 8.95, 1.0, 1.09, 3.25, 3.262, mc);
   const visC = tela(1.3, 1.1, M.visillo, 7, .015); visC.position.set(10.9, 1.7, 5.6); visC.rotation.y = -Math.PI / 2;
   // nevera
-  const nev = { a: .12, obj: .12 }; mat('nevext', { color: 0xaeb6ba });
+  const nev = { a: 0, obj: 0 }; mat('nevext', { color: 0xaeb6ba });
   box(9.35, 9.4, 0, 1.95, 3.27, 3.9, M.nevext); box(9.99, 10.04, 0, 1.95, 3.27, 3.9, M.nevext, { c: false }); dec(9.4, 9.99, 1.9, 1.95, 3.27, 3.9, M.nevext); dec(9.4, 9.99, 0, .5, 3.27, 3.88, M.nevext); dec(9.4, 9.99, .5, 1.9, 3.27, 3.3, M.nevera); dec(9.4, 9.42, .5, 1.9, 3.3, 3.88, M.nevera); dec(9.97, 9.99, .5, 1.9, 3.3, 3.88, M.nevera); col(9.35, 10.04, 0, 1.95, 3.27, 3.9);
   [.52, .92, 1.55].forEach(y => dec(9.42, 9.97, y, y + .012, 3.3, 3.8, M.nevera));
   nev.g = new THREE.Group(); nev.g.position.set(10.04, 0, 3.92); scene.add(nev.g); dec(-.69, 0, .02, 1.94, -.02, .04, M.nevext, nev.g); dec(-.66, -.64, .8, 1.4, .05, .08, M.metal, nev.g); [.6, 1, 1.4].forEach(y => dec(-.6, -.08, y, y + .09, -.13, -.02, M.nevera, nev.g)); cil(-.4, .78, -.075, .04, .04, .26, M.vidrio, nev.g); cil(-.28, .78, -.075, .036, .036, .28, M.negro, nev.g); dec(-.56, -.47, .69, .87, -.12, -.04, M.olivo, nev.g);
@@ -175,14 +173,13 @@ const Casa = (() => {
   const mn = new THREE.MeshLambertMaterial({ color: 0xffffff }); new THREE.TextureLoader().load('nota.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; mn.map = t; mn.color.set(0xd8e2e2); mn.needsUpdate = true; });
   const np = new THREE.Mesh(new THREE.PlaneGeometry(.42, .27), mn); np.position.z = .008; nota.add(np); const cu = cil(.02, .17, .1, .013, .013, .13, M.negro, nota); cu.rotation.x = Math.PI / 2 - .3; dec(.01, .03, .125, .15, 0, .06, M.metal, nota);
   // ---------- baño ----------
-  box(8.6, 9.1, 0, .8, .9, 1.7, mc); dec(8.56, 8.58, 1.2, 1.9, 1, 1.6, M.metal); box(9.4, 9.8, 0, .4, -.5, .1, mc); dec(9.38, 9.82, .4, .8, -.55, -.38, mc); box(10.2, 10.95, 0, .5, -.5, 1.2, mc);
+  box(8.6, 9.1, 0, .8, .9, 1.7, mc); dec(8.56, 8.58, 1.2, 1.9, 1, 1.6, M.metal); box(9.4, 9.8, 0, .4, -.5, .1, mc); dec(9.38, 9.82, .4, .8, -.55, -.38, mc);
   // ---------- dormitorio ----------
   box(9.6, 11.4, P1, P1 + .45, 3.2, 4.8, M.mesa); dec(9.6, 11.4, P1 + .45, P1 + .6, 3.22, 4.78, M.manta); dec(11, 11.38, P1 + .6, P1 + .72, 3.3, 3.95, M.papel); dec(11, 11.38, P1 + .6, P1 + .72, 4.05, 4.7, M.papel); dec(11.38, 11.45, P1, P1 + 1.1, 3.1, 4.9, M.madera);
-  box(11, 11.44, P1, P1 + .5, 2.6, 3.05, M.madera); box(7.1, 7.6, P1, P1 + 2, 4.7, 5.4, M.madera);
   const marcoF = new THREE.Group(); marcoF.position.set(10.75, P1 + .02, 2.75); marcoF.rotation.set(-Math.PI / 2, 0, .5); scene.add(marcoF); dec(-.16, .16, -.13, .13, -.01, .01, M.negro, marcoF); const mf = new THREE.Mesh(new THREE.PlaneGeometry(.27, .2), new THREE.MeshLambertMaterial({ map: T.foto })); mf.position.z = .012; marcoF.add(mf); for (let i = 0; i < 9; i++) { const v = new THREE.Mesh(new THREE.CircleGeometry(.03 + R() * .03, 3), M.vidrio); v.position.set(R() * .7 - .35, R() * .6 - .3, .004); v.rotation.z = R() * 6; marcoF.add(v); }
   const hoja = new THREE.Group(); hoja.position.set(7.05, P1 + .85, 2.9); scene.add(hoja); [[0, .05, 0, 1.25], [.6, .65, 0, 1.25], [0, .65, 0, .05], [0, .65, 1.2, 1.25]].forEach(a => dec(-.015, .015, a[2], a[3], a[0], a[1], M.blanco, hoja)); const hoja2 = hoja.clone(); hoja2.position.z = 4.2; hoja2.scale.z = -1; scene.add(hoja2);
   const visD = tela(1.4, 1.6, M.visillo, 6, .05); visD.position.set(7.2, P1 + 1.45, 3.55); visD.rotation.y = Math.PI / 2;
-  const venta = { abierta: 1, a: 1 };
+  const venta = { abierta: 0, a: 0 };
 
   // ---------- papel bajo la puerta ----------
   const cap1 = dec(4.92, 5.2, .012, .016, 4.45, 4.66, M.papel); cap1.rotation.y = .3; cap1.visible = false;
@@ -244,5 +241,5 @@ const Casa = (() => {
     if (x >= 12 && x < 14.16 && z < 1.75 && z > .2) return 1.45 + (14.16 - x) / 2.16 * 1.45;
     return y > 1.45 ? P1 : z > 5.05 && x < 7 || z > 6.9 ? -.1 : 0;
   };
-  return { scene, cols, L, M, puertas, nev, cab, nota, marcoF, hoja, hoja2, venta, visD, cap1, pen, movil, pantalla, fig, llover, lluvia, ambiente, destello, sombras, alto, colg, P1, col, get momento() { return momento; } };
+  return { h: { dec, box, cil, bola, tex, col }, pantalla2, scene, cols, L, M, puertas, nev, cab, nota, marcoF, hoja, hoja2, venta, visD, cap1, pen, movil, pantalla, fig, llover, lluvia, ambiente, destello, sombras, alto, colg, P1, col, get momento() { return momento; } };
 })();

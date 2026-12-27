@@ -34,8 +34,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--s);outline-offs
 #hoja p{margin:0 0 1em}#hoja h2{font:inherit;font-weight:700;margin:0 0 1em}
 #hoja p:last-child{margin:0}
 #cerrar{padding:6px 22px;background:var(--t);color:var(--n);border-radius:22px}
-#mirilla{position:fixed;inset:0;background:#000;display:grid;place-items:center}
-#ojo{width:min(78vh,88vw);border-radius:50%;margin-bottom:14vh}
+#mirilla{position:fixed;inset:0;background:radial-gradient(circle at 50% 42%,transparent 0 29vmin,rgba(0,0,0,.75) 34vmin,#000 38vmin)}
+#dlg{z-index:3}#negro{z-index:2}#papel{z-index:4}#menu{z-index:5}
+#ops button.sel{background:var(--t);color:var(--n);text-shadow:none}#ops button.sel b{color:#9a4a14}
+#ops small{font-size:14px;color:#c4d6da}
 #menu{position:fixed;inset:0;overflow:auto;display:grid;align-items:center;background:linear-gradient(90deg,rgba(2,8,18,.94),rgba(2,8,18,.62) 55%,transparent)}
 #menu>div{max-width:560px;padding:28px clamp(20px,6vw,90px);box-sizing:content-box}
 h1{font-size:clamp(36px,6vw,60px);line-height:1.02;font-weight:600;margin:0 0 14px}
