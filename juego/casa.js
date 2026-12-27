@@ -40,7 +40,27 @@ const Casa = (() => {
     foto: tex(256, 192, (g) => { const s = g.createLinearGradient(0, 0, 0, 192); s.addColorStop(0, '#b9a57c'); s.addColorStop(1, '#6b5533'); g.fillStyle = s; g.fillRect(0, 0, 256, 192); [[70, '#2e2820'], [128, '#3a3024'], [188, '#2c3a2a']].forEach(([x, c], i) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, 170, 30, 62, 0, 0, 7); g.fill(); g.fillStyle = '#c69f77'; g.beginPath(); g.arc(x, 92, 15, 0, 7); g.fill(); if (i === 2) { g.fillStyle = '#14160f'; g.fillRect(x - 19, 76, 38, 8); g.fillRect(x - 13, 66, 26, 11); } }); }),
     monte: tex(256, 192, (g) => { g.fillStyle = '#8fb0bd'; g.fillRect(0, 0, 256, 192); g.fillStyle = '#4f7480'; g.beginPath(); g.moveTo(0, 120); g.lineTo(70, 60); g.lineTo(130, 110); g.lineTo(190, 50); g.lineTo(256, 110); g.lineTo(256, 192); g.lineTo(0, 192); g.fill(); g.fillStyle = '#26434a'; g.fillRect(0, 140, 256, 52); }),
   };
-  const M = {}; const mat = (n, o, C = THREE.MeshLambertMaterial) => (M[n] = new C(o));
+  // relieve en grises para los materiales: juntas hundidas, veta, gotelé, trama de tela
+  const rel = (w, h, f, rep) => { const t = tex(w, h, f, rep); t.colorSpace = THREE.NoColorSpace; return t; };
+  const gris = v => `rgb(${v | 0},${v | 0},${v | 0})`;
+  const nubes = (g, w, h, n, r, a) => { for (let i = 0; i < n; i++) { const x = R() * w, y = R() * h, q = r * (.4 + R()), c = R() > .5 ? 255 : 0; for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { if (x + dx < -q || x + dx > w + q || y + dy < -q || y + dy > h + q) continue; const s = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, q); s.addColorStop(0, `rgba(${c},${c},${c},${a})`); s.addColorStop(1, `rgba(${c},${c},${c},0)`); g.fillStyle = s; g.fillRect(x + dx - q, y + dy - q, q * 2, q * 2); } } };
+  const Rl = {
+    yeso: rel(512, 512, (g, w, h) => { g.fillStyle = gris(128); g.fillRect(0, 0, w, h); nubes(g, w, h, 260, 26, .1); nubes(g, w, h, 900, 6, .16); }, [.5, .5]),
+    madera: rel(256, 512, (g, w, h) => { g.fillStyle = gris(150); g.fillRect(0, 0, w, h); for (let i = 0; i < 150; i++) { g.strokeStyle = `rgba(0,0,0,${.08 + R() * .25})`; g.lineWidth = .5 + R() * 1.5; const x = R() * w; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + R() * 20 - 10, h * .3, x + R() * 20 - 10, h * .7, x, h); g.stroke(); } }, [1, 1]),
+    tarima: rel(512, 512, (g, w, h) => { for (let i = 0; i < 4; i++) { g.fillStyle = gris(150 + R() * 40); g.fillRect(0, i * 128, w, 128); for (let k = 0; k < 34; k++) { g.fillStyle = `rgba(0,0,0,${R() * .2})`; g.fillRect(R() * w, i * 128 + R() * 124, 60 + R() * 220, 1 + R()); } g.fillStyle = gris(0); g.fillRect(0, i * 128, w, 5); g.fillRect((i * 194) % 512, i * 128, 4, 128); } }, [.8, .8]),
+    losa: r => rel(512, 512, (g, w, h) => { g.fillStyle = gris(190); g.fillRect(0, 0, w, h); nubes(g, w, h, 60, 60, .06); g.strokeStyle = gris(20); g.lineWidth = 12; g.strokeRect(0, 0, w, h); g.strokeStyle = gris(110); g.lineWidth = 3; g.strokeRect(8, 8, w - 16, h - 16); }, r),
+    listones: rel(256, 256, (g, w, h) => { for (let i = 0; i < 4; i++) { g.fillStyle = gris(170 + R() * 30); g.fillRect(0, i * 64, w, 64); g.fillStyle = gris(10); g.fillRect(0, i * 64, w, 5); } }, [1, 2]),
+    trama: rel(256, 256, (g, w, h) => { for (let i = 0; i < 64; i++) for (let j = 0; j < 64; j++) { g.fillStyle = gris(110 + ((i + j) & 1) * 26 + R() * 40); g.fillRect(i * 4, j * 4, 4, 4); } }, [7, 7]),
+    tierra: rel(512, 512, (g, w, h) => { g.fillStyle = gris(120); g.fillRect(0, 0, w, h); nubes(g, w, h, 240, 40, .16); nubes(g, w, h, 1500, 6, .3); }, [.21, .21]),
+  };
+  Rl.gres = Rl.losa([2, 2]); Rl.azulejo = Rl.losa([2.2, 3.2]);
+  // nombre: [rugosidad, metal, relieve, fuerza]
+  const FIS = { yeso: [.92, 0, 'yeso', 1.1], encalado: [.9, 0, 'yeso', 2.4], madera: [.5, 0, 'madera', .9], tarima: [.42, 0, 'tarima', 1.6], gres: [.26, 0, 'gres', 1.6], azulejo: [.16, 0, 'azulejo', 1], listones: [.6, 0, 'listones', 2], viga: [.75, 0, 'madera', 2],
+    cortina: [.95, 0, 'trama', .5], blanco: [.32, 0], negro: [.35, 0], metal: [.34, .55], sofa: [.95, 0, 'trama', .8], cojin: [.95, 0, 'trama', .8], manta: [1, 0, 'trama', .9], alfombra: [1, 0, 'trama', 1.2], mesa: [.38, 0, 'madera', .7], mesab: [.4, 0], teja: [.5, 0, 'yeso', 2], tierra: [.86, 0, 'tierra', 2], camino: [.6, 0, 'tierra', 2.5], piedra: [.5, 0, 'yeso', 3],
+    tronco: [.85, 0, 'madera', 4], olivo: [.6, 0, 'tierra', 4], vidrio: [.06, 0], nevera: [.3, 0], pantalla: [.12, 0], tele: [.12, 0], agua: [.05, 0], lona: [.62, 0, 'yeso', .6], bota: [.3, 0], mano: [.85, 0], cara: [1, 0], visillo: [1, 0], paves: [.15, 0] };
+  let pbr = true; try { pbr = JSON.parse(localStorage.getItem('pastor-trevejo-1')).aj.cal !== 'baja'; } catch (e) { /* sin partida */ }
+  const fabrica = (n, o, K = THREE.MeshLambertMaterial) => { if (!pbr || K === THREE.MeshBasicMaterial) return new K(o); const p = FIS[n] || [.75, 0], q = Object.assign({}, o); delete q.specular; delete q.shininess; q.roughness = p[0]; q.metalness = p[1]; if (p[2]) { q.bumpMap = Rl[p[2]]; q.bumpScale = p[3]; } return new THREE.MeshStandardMaterial(q); };
+  const M = {}; const mat = (n, o, K) => (M[n] = fabrica(n, o, K));
   mat('yeso', { map: T.yeso }); mat('madera', { map: T.madera }); mat('tarima', { map: T.tarima }); mat('gres', { map: T.gres });
   mat('azulejo', { map: T.azulejo }); mat('listones', { map: T.listones }); mat('viga', { color: 0x3a2413 });
   mat('cortina', { map: T.cortina, side: 2 }); mat('blanco', { color: 0xd8dcdc }); mat('negro', { color: 0x14161a }); mat('metal', { color: 0x8c949a });
@@ -241,5 +261,5 @@ const Casa = (() => {
     if (x >= 12 && x < 14.16 && z < 1.75 && z > .2) return 1.45 + (14.16 - x) / 2.16 * 1.45;
     return y > 1.45 ? P1 : z > 5.05 && x < 7 || z > 6.9 ? -.1 : 0;
   };
-  return { h: { dec, box, cil, bola, tex, col }, pantalla2, scene, cols, L, M, puertas, nev, cab, nota, marcoF, hoja, hoja2, venta, visD, cap1, pen, movil, pantalla, fig, llover, lluvia, ambiente, destello, sombras, alto, colg, P1, col, get momento() { return momento; } };
+  return { fabrica, h: { dec, box, cil, bola, tex, col }, pantalla2, scene, cols, L, M, puertas, nev, cab, nota, marcoF, hoja, hoja2, venta, visD, cap1, pen, movil, pantalla, fig, llover, lluvia, ambiente, destello, sombras, alto, colg, P1, col, get momento() { return momento; } };
 })();

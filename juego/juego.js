@@ -6,15 +6,16 @@
   const tac = matchMedia('(pointer:coarse)').matches; if (tac) body.classList.add('tac');
   ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.toneMapping = THREE.ACESFilmicToneMapping;
   const cam = new THREE.PerspectiveCamera(68, 1, .05, 260); cam.rotation.order = 'YXZ'; C.scene.add(cam);
-  const talla = () => { ren.setPixelRatio(Math.min(devicePixelRatio, tac ? 1.25 : 1.5)); ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 82 : 68; cam.updateProjectionMatrix(); }; addEventListener('resize', talla); talla();
+  const talla = () => { ren.setPixelRatio(Math.min(devicePixelRatio, tac ? 1.25 : 1.5)); ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 82 : 68; cam.updateProjectionMatrix(); if (luz) luz.talla(); }; let luz = null; addEventListener('resize', talla); talla();
 
   // ---------- ajustes y partida ----------
   const CL = 'pastor-trevejo-1'; let sav = {}; try { sav = JSON.parse(localStorage.getItem(CL)) || {}; } catch (e) { sav = {}; }
   const guardar = () => { try { localStorage.setItem(CL, JSON.stringify(sav)); } catch (e) { /* sin almacenamiento */ } };
-  sav.aj = Object.assign({ brillo: 1.2, sens: 1, vol: .8, suave: matchMedia('(prefers-reduced-motion:reduce)').matches }, sav.aj); sav.el = sav.el || {};
+  sav.aj = Object.assign({ brillo: 1.2, sens: 1, vol: .8, suave: matchMedia('(prefers-reduced-motion:reduce)').matches, cal: tac ? 'movil' : 'alta' }, sav.aj); sav.el = sav.el || {};
   const aplicar = () => { ren.toneMappingExposure = sav.aj.brillo; Son.vol(sav.aj.vol); };
   ['brillo', 'sens', 'vol'].forEach(k => { $(k).value = sav.aj[k]; $(k).oninput = () => { sav.aj[k] = +$(k).value; aplicar(); guardar(); }; });
   $('suave').checked = sav.aj.suave; $('suave').onchange = () => { sav.aj.suave = $('suave').checked; guardar(); }; aplicar();
+  luz = Luz.crear(ren, C.scene, cam, C); luz.poner(sav.aj.cal); $('cal').value = sav.aj.cal; $('cal').onchange = () => { sav.aj.cal = $('cal').value; luz.poner(sav.aj.cal); guardar(); };
   $('ctl').innerHTML = tac ? '<b>Palanca izquierda</b> para andar. <b>Arrastra</b> la pantalla para mirar. Los botones salen cuando puedes usar algo.' : '<b>WASD</b> andar, <b>Mayús</b> deprisa, <b>ratón</b> mirar, <b>E</b> o clic para usar, <b>F</b> linterna, <b>rueda y clic</b> responder, <b>Esc</b> pausa.';
 
   // ---------- jugador ----------
@@ -253,7 +254,7 @@
   const giraA = (o, k, v, dt) => { o[k] = lerp(o[k], v, 1 - Math.exp(-dt * 5)); };
   let ant = performance.now(), ojosA = 1.62, tm = 0, linI = 0; const q1 = new THREE.Vector3(3, 1.2, 2.4);
   const ambientes = dt => { // agua, tele
-    L.techo.intensity = J.y < 1.6 ? C.techo : 0; let ag = 0; for (const g of C.grifos) if (g.on) { ag = Math.max(ag, (g === C.ducha ? 1.5 : .8) / (1 + 1.1 * Math.max(0, Math.hypot(J.x - g.p.x, J.z - g.p.z, (J.y + 1.4 - g.p.y) * 2) - .8))); g.g.position.x += Math.sin(tm * 60) * .0004; g.g.scale.x = 1 + Math.sin(tm * 23) * .12; } Son.agua(ag);
+    L.techo.intensity = J.y < 1.6 ? C.techo || 0 : 0; let ag = 0; for (const g of C.grifos) if (g.on) { ag = Math.max(ag, (g === C.ducha ? 1.5 : .8) / (1 + 1.1 * Math.max(0, Math.hypot(J.x - g.p.x, J.z - g.p.z, (J.y + 1.4 - g.p.y) * 2) - .8))); g.g.position.x += Math.sin(tm * 60) * .0004; g.g.scale.x = 1 + Math.sin(tm * 23) * .12; } Son.agua(ag);
     const t = C.tele; if (!C.hayLuz()) t.on = false; C.M.tele.emissiveIntensity = t.on ? .9 : 0; t.t += dt; if (t.t > .11) { t.t = 0; if (t.on) t.pinta(tm); Son.tele(t.on ? 1 / (1 + .5 * Math.hypot(J.x - 5.7, J.z - 1, J.y * 2)) : 0); }
   };
   const cuadro = dt => {
@@ -268,9 +269,9 @@
       const fv = q ? q.fov : cam.aspect < 1 ? 82 : 68; if (cam.fov !== fv) { cam.fov = fv; cam.updateProjectionMatrix(); } } else { cam.position.set(4.7 + Math.sin(tm * .12) * .15, 1.5, 3.9); cam.lookAt(q1.x - 2.4, 1.05, q1.z - .5); }
     if (J.lin) { linI = lerp(linI || 4, 2.4 * Math.pow(lim(alcance(), .5, 7), 1.12), 1 - Math.exp(-dt * 6)); } else linI = 0; L.lin.intensity = J.vista ? 0 : linI; const s = Math.sin(J.yaw), c = Math.cos(J.yaw); L.lin.position.set(cam.position.x + c * .16, cam.position.y - .22, cam.position.z - s * .16); cam.getWorldDirection(vd); L.lin.target.position.copy(cam.position).addScaledVector(vd, 5);
     if (negro.v !== negro.o) negro.v = negro.v < negro.o ? Math.min(negro.o, negro.v + dt * negro.k) : Math.max(negro.o, negro.v - dt * negro.k); $('negro').style.opacity = jugando ? negro.v : 0;
-    ren.render(C.scene, cam);
+    luz.pinta(tm);
   };
   const bucle = t => { requestAnimationFrame(bucle); const dt = Math.min(.05, (t - ant) / 1000); ant = t; cuadro(dt); };
   $('carga').remove(); requestAnimationFrame(bucle);
-  window.juego = { J, C, sav, cosas, mover: (n, dt = .05) => { for (let i = 0; i < n; i++) cuadro(dt); }, foto: () => { ren.render(C.scene, cam); }, get etapa() { return etapa; }, get foco() { return foco && (typeof foco.txt === 'function' ? foco.txt() : foco.txt); }, get opciones() { return !!op; }, get hoja() { return hoja; }, tec, choca, cargar: arrancar };
+  window.juego = { J, C, sav, cosas, mover: (n, dt = .05) => { for (let i = 0; i < n; i++) cuadro(dt); }, luz, foto: () => luz.pinta(tm, true), get etapa() { return etapa; }, get foco() { return foco && (typeof foco.txt === 'function' ? foco.txt() : foco.txt); }, get opciones() { return !!op; }, get hoja() { return hoja; }, tec, choca, cargar: arrancar };
 }

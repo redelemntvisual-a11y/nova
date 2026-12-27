@@ -47,6 +47,7 @@ h1{font-size:clamp(36px,6vw,60px);line-height:1.02;font-weight:600;margin:0 0 14
 .bot button+button{background:rgba(127,196,214,.2);color:var(--t)}
 .ctl{margin:0 0 18px;font-size:16px;color:#c4d6da}.ctl b{color:var(--t)}
 .aj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;font-size:15px}
+.aj select{display:block;width:100%;height:34px;margin-top:2px;font:inherit;font-size:15px;color:inherit;background:rgba(6,16,30,.85);border:1px solid rgba(160,200,235,.35);border-radius:4px;padding:0 6px}
 .aj input[type=range]{display:block;width:100%;height:30px;accent-color:var(--s)}
 .ck{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:20px;height:20px;accent-color:var(--s)}
 .nota{font-size:14px;color:#9db3b9;margin:12px 0 0}
