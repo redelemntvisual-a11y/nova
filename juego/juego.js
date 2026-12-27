@@ -15,14 +15,16 @@
   const aplicar = () => { ren.toneMappingExposure = sav.aj.brillo; Son.vol(sav.aj.vol); };
   ['brillo', 'sens', 'vol'].forEach(k => { $(k).value = sav.aj[k]; $(k).oninput = () => { sav.aj[k] = +$(k).value; aplicar(); guardar(); }; });
   $('suave').checked = sav.aj.suave; $('suave').onchange = () => { sav.aj.suave = $('suave').checked; guardar(); }; aplicar();
-  luz = Luz.crear(ren, C.scene, cam, C); luz.poner(sav.aj.cal); $('cal').value = sav.aj.cal; $('cal').onchange = () => { sav.aj.cal = $('cal').value; luz.poner(sav.aj.cal); guardar(); };
+  luz = Luz.crear(ren, C.scene, cam, C); luz.poner(sav.aj.cal); const esp2 = luz.espejo = Espejo.crear(ren, C.scene, cam, C); $('cal').value = sav.aj.cal; $('cal').onchange = () => { sav.aj.cal = $('cal').value; luz.poner(sav.aj.cal); guardar(); };
   $('ctl').innerHTML = tac ? '<b>Palanca izquierda</b> para andar. <b>Arrastra</b> la pantalla para mirar. Los botones salen cuando puedes usar algo.' : '<b>WASD</b> andar, <b>Mayús</b> deprisa, <b>ratón</b> mirar, <b>E</b> o clic para usar, <b>F</b> linterna, <b>rueda y clic</b> responder, <b>Esc</b> pausa.';
 
   // ---------- jugador ----------
   const J = { x: 3.2, y: 0, z: 1.5, yaw: Math.PI / 2, pit: 0, lin: false, libre: false, paso: 0, bob: 0, ojos: 1.62, tieneLin: false };
   let jugando = false, pausa = true, etapa = 0, hoja = false;
   const tec = {}; let palo = [0, 0];
-  const choca = (x, z, y) => { const r = .23; for (const c of C.cols) if (c.on && x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r && y + 1.65 > c.y0 && y + .35 < c.y1) return true; return x < -5.5 || x > 12 && z > 5 || z > 21.8 || z > 5 && x > 11.8; };
+  // hoja de la puerta como tabique que gira: distancia del jugador a la hoja
+  const hojaD = (p, x, z, a = p.a) => { const ux = p.bis * Math.cos(a), uz = p.bis * Math.sin(a), dx = x - p.hx, dz = z - p.hz, k = lim(dx * ux + dz * uz, 0, p.w); return Math.hypot(dx - ux * k, dz - uz * k); };
+  const choca = (x, z, y, sin) => { for (const k in C.puertas) { const p = C.puertas[k]; if (p !== sin && Math.abs(p.a) > .03 && Math.abs(y - p.y0) < 1.2 && hojaD(p, x, z) < .21 && hojaD(p, x, z) <= hojaD(p, J.x, J.z)) return true; } const r = .23; for (const c of C.cols) if (c.on && x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r && y + 1.65 > c.y0 && y + .35 < c.y1) return true; return x < -5.5 || x > 12 && z > 5 || z > 21.8 || z > 5 && x > 11.8; };
   const mover = dt => {
     let f = (tec.KeyW || tec.ArrowUp ? 1 : 0) - (tec.KeyS || tec.ArrowDown ? 1 : 0) - palo[1], s = (tec.KeyD || tec.ArrowRight ? 1 : 0) - (tec.KeyA || tec.ArrowLeft ? 1 : 0) + palo[0];
     const l = Math.hypot(f, s); if (J.asiento && l > .5 && J.libre && reloj > J.asiento.t) { levantar(); return; } if (l < .08 || !J.libre || J.asiento) { J.bob *= .9; return; } if (l > 1) { f /= l; s /= l; }
@@ -88,8 +90,8 @@
   const alcance = () => { cam.getWorldDirection(vd); const p = cam.position; for (let d = .3; d < 7; d += .2) { const x = p.x + vd.x * d, y = p.y + vd.y * d, z = p.z + vd.z * d; if (y < 0 || J.y > 2 && y < C.P1) return d; for (const c of C.cols) if (c.on && x > c.x0 && x < c.x1 && y > c.y0 && y < c.y1 && z > c.z0 && z < c.z1) return d; } return 7; };
   const accion = () => { if (hoja) cerrarHoja(); else if (op) { if (reloj > op.t) elegir(op.sel); } else if (foco && J.libre && foco.si()) foco.f(); else avanzar(); };
   const oido = () => ({ x: J.x, y: J.y + 1.6, z: J.z, yaw: J.yaw }); const suena = (x, y, z, f) => Son.en(x, y, z, f, oido());
-  const abrir = (id, v) => { const p = C.puertas[id]; p.obj = v ? p.giro : 0; p.c.on = !v; suena(p.x, p.y, p.z, () => Son.bisagra()); };
-  for (const id of ['cocina', 'bano', 'dorm']) { const p = C.puertas[id]; const c = cosa(p.x, p.y, p.z, () => p.obj ? 'Cerrar' : 'Abrir', () => { if (!p.obj || !cerca(p.x, p.z, .6)) abrir(id, !p.obj); }, () => true, 1.8); c.id = id; }
+  const abrir = (id, v) => { const p = C.puertas[id]; p.obj = v ? p.giro : 0; suena(p.x, p.y, p.z, () => Son.bisagra()); };
+  for (const id of ['cocina', 'bano', 'dorm']) { const p = C.puertas[id]; const c = cosa(p.x, p.y, p.z, () => p.obj ? 'Cerrar' : 'Abrir', () => abrir(id, !p.obj), () => true, 1.8); c.id = id; }
   // armarios, cajones y horno
   for (const a of C.abribles) cosa(a.p.x, a.p.y, a.p.z, () => (a.obj ? 'Cerrar ' : 'Abrir ') + a.nom, () => { a.obj = a.obj ? 0 : 1; suena(a.p.x, a.p.y, a.p.z, () => a.nom === 'el cajón' ? Son.cajon() : Son.madera()); if (a.obj && a.txt && !a.dicho && !dl && etapa !== 1) { a.dicho = true; pienso(a.txt); } }, () => true, 1.75);
   // nevera: libre siempre, salvo cuando toca encontrarla abierta
@@ -112,7 +114,7 @@
   mirarCosa(2.4, 1.2, 4.6, 'Mirar los libros', ['Once ediciones del mismo libro. Y nada después.']);
   mirarCosa(4.1, 1.6, 4.9, 'Mirar el cuadro', ['La sierra, desde el puente. Al otro lado empiezan Las Hurdes.']);
   mirarCosa(15.45, 2.6, 1.35, 'Mirar la garrafa', ['La garrafa ya estaba aquí cuando alquilé la casa. Huele a aceite viejo.'], null, 2.4);
-  mirarCosa(8.62, 1.55, 1.3, 'Mirarte al espejo', ['Tengo cara de llevar un mes sin dormir.', 'No mires tanto rato, Miguel.']);
+  mirarCosa(8.62, 1.55, 1.3, 'Mirarte al espejo', ['Tengo cara de llevar un mes sin dormir.', 'No mires tanto rato, Miguel.'], () => J.x > 8.9); { const c = cosas[cosas.length - 1], f = c.f; c.f = () => { J.acerca = 5; J.giro = Math.atan2(Math.sin(Math.PI / 2 - J.yaw), Math.cos(Math.PI / 2 - J.yaw)); J.pit = 0; f(); }; }
   mirarCosa(11.2, C.P1 + .64, 2.83, 'Mirar la foto de la mesilla', ['Antonio, el sargento y yo. El día que salió el libro.'], () => etapa < 2);
   mirarCosa(11, 1.6, 3.1, 'Mirar la foto', ['La presentación del libro. Todo el mundo sonríe. Yo también.']);
 
@@ -253,6 +255,7 @@
   // ---------- bucle ----------
   const giraA = (o, k, v, dt) => { o[k] = lerp(o[k], v, 1 - Math.exp(-dt * 5)); };
   let ant = performance.now(), ojosA = 1.62, tm = 0, linI = 0; const q1 = new THREE.Vector3(3, 1.2, 2.4);
+  { const g = new THREE.Vector3(), c0 = new THREE.Color(); let i0 = 0; esp2.antes = e => { C.miguel.ver(jugando && !J.vista); const l = L.flexo; g.copy(l.position); i0 = l.intensity; c0.copy(l.color); if (e.id === 'bano' && !J.lin && C.luces.bano && C.hayLuz()) { l.position.set(8.8, 1.75, cam.position.z - .3); l.color.set(0xffd9b0); l.intensity = .45; } if (e.id === 'bano' && J.lin) { l.position.set(8.72, 1.62, cam.position.z + .05); l.color.set(0xe6f0fa); l.intensity = .26 * lim(-Math.cos(J.yaw - Math.PI / 2 + Math.PI), .15, 1); } }; esp2.despues = () => { C.miguel.ver(false); const l = L.flexo; l.position.copy(g); l.intensity = i0; l.color.copy(c0); }; }
   const ambientes = dt => { // agua, tele
     L.techo.intensity = J.y < 1.6 ? C.techo || 0 : 0; let ag = 0; for (const g of C.grifos) if (g.on) { ag = Math.max(ag, (g === C.ducha ? 1.5 : .8) / (1 + 1.1 * Math.max(0, Math.hypot(J.x - g.p.x, J.z - g.p.z, (J.y + 1.4 - g.p.y) * 2) - .8))); g.g.position.x += Math.sin(tm * 60) * .0004; g.g.scale.x = 1 + Math.sin(tm * 23) * .12; } Son.agua(ag);
     const t = C.tele; if (!C.hayLuz()) t.on = false; C.M.tele.emissiveIntensity = t.on ? .9 : 0; t.t += dt; if (t.t > .11) { t.t = 0; if (t.on) t.pinta(tm); Son.tele(t.on ? 1 / (1 + .5 * Math.hypot(J.x - 5.7, J.z - 1, J.y * 2)) : 0); }
@@ -263,13 +266,17 @@
       if (!hoja) { mover(dt); buscar(); hombre(dt); } J.y = lerp(J.y, C.alto(J.x, J.z, J.y), 1 - Math.exp(-dt * 16));
     }
     if (!pausa || !jugando) { cielo(dt); if (C.lluvia.visible) C.llover(dt); }
-    let mueve = false; for (const k in C.puertas) { const p = C.puertas[k], b = p.a; giraA(p, 'a', p.obj, dt * (p.lento ? .28 : 1)); p.g.rotation.y = -p.a; if (Math.abs(p.obj - b) > .02) mueve = true; } for (const o of C.abribles) { if (Math.abs(o.obj - o.a) < .002) continue; giraA(o, 'a', o.obj, dt); mueve = true; for (const q of o.piezas) { if (q.eje === 'z') q.g.position.z = o.a * q.max; else q.g.rotation[q.eje === 'rx' ? 'x' : 'y'] = o.a * q.max; } } if (Math.abs(C.nev.obj - C.nev.a) > .02) mueve = true; giraA(C.nev, 'a', C.nev.obj, dt); C.nev.g.rotation.y = C.nev.a; const ln = C.nev.a > .06 && (C.hayLuz() || etapa >= 3) ? .55 + Math.min(.45, C.nev.a) : 0; L.nev.intensity = ln * 2.4; C.M.nevera.emissiveIntensity = ln * .45; if (mueve) C.sombras(); ambientes(dt); giraA(C.venta, 'a', C.venta.abierta, dt); C.hoja.rotation.y = C.venta.a * 1.3; C.hoja2.rotation.y = -C.venta.a * 1.1; C.visD.rotation.x = 0; C.visD.position.x = 7.2 + C.venta.a * (.12 + Math.sin(tm * 2.1) * .1); C.visD.rotation.y = Math.PI / 2 + C.venta.a * Math.sin(tm * 1.7) * .12; C.colg.rotation.x = Math.sin(tm * 1.1) * .03;
+    let mueve = false; for (const k in C.puertas) { const p = C.puertas[k], b = p.a;
+      if (p.ult !== p.obj) { p.ult = p.obj; if (Math.abs(p.a) < .03) p.mt = .5; } p.mt = Math.max(0, p.mt - dt); p.man.rotation.z = -p.bis * Math.sin(Math.min(1, p.mt / .5) * Math.PI) * .5 * -1;
+      if (p.mt < .28) { giraA(p, 'a', p.obj, dt * (p.lento ? .28 : 1)); const mg = Math.abs(p.a) < Math.abs(b) ? .21 + .16 * lim(1 - Math.abs(p.a) / .5, 0, 1) : .21; if (p.a !== b && jugando && Math.abs(J.y - p.y0) < 1.2 && hojaD(p, J.x, J.z) < mg - .01) { // empuja al jugador; si no cabe, la puerta espera
+        const s = Math.sign(p.a - b), tx = -p.bis * Math.sin(p.a) * s, tz = p.bis * Math.cos(p.a) * s, f = mg - hojaD(p, J.x, J.z) + .005; if (!J.asiento && !choca(J.x + tx * f, J.z + tz * f, J.y, p)) { J.x += tx * f; J.z += tz * f; } else p.a = b; } }
+      p.c.on = Math.abs(p.a) < .03; p.g.rotation.y = -p.a; if (Math.abs(p.obj - b) > .02) mueve = true; } for (const o of C.abribles) { if (Math.abs(o.obj - o.a) < .002) continue; giraA(o, 'a', o.obj, dt); mueve = true; for (const q of o.piezas) { if (q.eje === 'z') q.g.position.z = o.a * q.max; else q.g.rotation[q.eje === 'rx' ? 'x' : 'y'] = o.a * q.max; } } if (Math.abs(C.nev.obj - C.nev.a) > .02) mueve = true; giraA(C.nev, 'a', C.nev.obj, dt); C.nev.g.rotation.y = C.nev.a; const ln = C.nev.a > .06 && (C.hayLuz() || etapa >= 3) ? .55 + Math.min(.45, C.nev.a) : 0; L.nev.intensity = ln * 2.4; C.M.nevera.emissiveIntensity = ln * .45; if (mueve) C.sombras(); ambientes(dt); giraA(C.venta, 'a', C.venta.abierta, dt); C.hoja.rotation.y = C.venta.a * 1.3; C.hoja2.rotation.y = -C.venta.a * 1.1; C.visD.rotation.x = 0; C.visD.position.x = 7.2 + C.venta.a * (.12 + Math.sin(tm * 2.1) * .1); C.visD.rotation.y = Math.PI / 2 + C.venta.a * Math.sin(tm * 1.7) * .12; C.colg.rotation.x = Math.sin(tm * 1.1) * .03;
     if (jugando) { ojosA = lerp(ojosA, J.ojos, 1 - Math.exp(-dt * 2.5)); const b = Math.sin(J.paso / .78 * Math.PI) * .028 * J.bob; const kd = Math.exp(-dt * 6); des.x *= kd; des.z *= kd; if (J.giro) { const g = J.giro * (1 - kd); J.yaw += g; J.giro -= g; if (Math.abs(J.giro) < .01) J.giro = 0; }
-      const q = J.vista, tb = J.temblor ? .016 : 0; if (q) { cam.position.set(q.x, q.y, q.z); cam.rotation.set(q.pit + Math.sin(tm * .9) * .006, q.yaw + Math.sin(tm * .6) * .01, 0); } else { cam.position.set(J.x + des.x, J.y + ojosA + b, J.z + des.z); cam.rotation.set(J.pit + tb * Math.sin(tm * 71), J.yaw + tb * Math.sin(tm * 57), tb * 2 * Math.sin(tm * 43)); }
+      const q = J.vista, tb = J.temblor ? .016 : 0; if (q) { cam.position.set(q.x, q.y, q.z); cam.rotation.set(q.pit + Math.sin(tm * .9) * .006, q.yaw + Math.sin(tm * .6) * .01, 0); } else { J.acerca = Math.max(0, (J.acerca || 0) - dt); if (J.bob > .3) J.acerca = 0; J.inc = lerp(J.inc || 0, J.acerca > 0 ? 1 : 0, 1 - Math.exp(-dt * 3)); cam.position.set(J.x + des.x - Math.sin(J.yaw) * .42 * J.inc, J.y + ojosA + b - .05 * J.inc, J.z + des.z - Math.cos(J.yaw) * .42 * J.inc); cam.rotation.set(J.pit + tb * Math.sin(tm * 71), J.yaw + tb * Math.sin(tm * 57), tb * 2 * Math.sin(tm * 43)); }
       const fv = q ? q.fov : cam.aspect < 1 ? 82 : 68; if (cam.fov !== fv) { cam.fov = fv; cam.updateProjectionMatrix(); } } else { cam.position.set(4.7 + Math.sin(tm * .12) * .15, 1.5, 3.9); cam.lookAt(q1.x - 2.4, 1.05, q1.z - .5); }
     if (J.lin) { linI = lerp(linI || 4, 2.4 * Math.pow(lim(alcance(), .5, 7), 1.12), 1 - Math.exp(-dt * 6)); } else linI = 0; L.lin.intensity = J.vista ? 0 : linI; const s = Math.sin(J.yaw), c = Math.cos(J.yaw); L.lin.position.set(cam.position.x + c * .16, cam.position.y - .22, cam.position.z - s * .16); cam.getWorldDirection(vd); L.lin.target.position.copy(cam.position).addScaledVector(vd, 5);
     if (negro.v !== negro.o) negro.v = negro.v < negro.o ? Math.min(negro.o, negro.v + dt * negro.k) : Math.max(negro.o, negro.v - dt * negro.k); $('negro').style.opacity = jugando ? negro.v : 0;
-    luz.pinta(tm);
+    C.miguel.pon(cam, J, dt, tm); luz.pinta(tm);
   };
   const bucle = t => { requestAnimationFrame(bucle); const dt = Math.min(.05, (t - ant) / 1000); ant = t; cuadro(dt); };
   $('carga').remove(); requestAnimationFrame(bucle);

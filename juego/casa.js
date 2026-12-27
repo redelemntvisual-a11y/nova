@@ -22,6 +22,7 @@ const Casa = (() => {
   const T = {
     yeso: tex(256, 256, (g, w, h) => { g.fillStyle = '#d9d6cd'; g.fillRect(0, 0, w, h); mota(g, w, h, 1500, .035); }, [.5, .5]),
     madera: tex(256, 512, (g, w, h) => { g.fillStyle = '#8d6a42'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { g.strokeStyle = `rgba(50,28,10,${.05 + R() * .16})`; g.lineWidth = .5 + R() * 2; const x = R() * w; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + R() * 26 - 13, h * .3, x + R() * 26 - 13, h * .7, x, h); g.stroke(); } }, [1, 1]),
+    roble: tex(256, 512, (g, w, h) => { g.fillStyle = '#b3956a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 120; i++) { g.strokeStyle = R() > .3 ? `rgba(110,78,44,${.05 + R() * .16})` : `rgba(226,204,164,${.05 + R() * .12})`; g.lineWidth = .6 + R() * 3; const x = R() * w; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + R() * 34 - 17, h * .3, x + R() * 34 - 17, h * .7, x + R() * 10 - 5, h); g.stroke(); } }, [1, .5]),
     tarima: tex(256, 256, (g, w, h) => { for (let i = 0; i < 4; i++) { g.fillStyle = ['#6d4e34', '#65482f', '#74543a', '#6a4c31'][i]; g.fillRect(0, i * 64, w, 64); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, i * 64, w, 2); g.fillRect((i * 97) % 256, i * 64, 2, 64); } mota(g, w, h, 500, .06); }, [.8, .8]),
     gres: tex(256, 256, (g, w, h) => { g.fillStyle = '#8f8a80'; g.fillRect(0, 0, w, h); mota(g, w, h, 900, .07); g.strokeStyle = '#5d5952'; g.lineWidth = 5; g.strokeRect(0, 0, w, h); }, [2, 2]),
     azulejo: tex(256, 256, (g, w, h) => { g.fillStyle = '#cfd6d6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a4aeb0'; g.lineWidth = 3; g.strokeRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(12, 12, w - 24, 26); }, [2.2, 3.2]),
@@ -56,7 +57,7 @@ const Casa = (() => {
   Rl.gres = Rl.losa([2, 2]); Rl.azulejo = Rl.losa([2.2, 3.2]);
   // nombre: [rugosidad, metal, relieve, fuerza]
   const FIS = { yeso: [.92, 0, 'yeso', 1.1], encalado: [.9, 0, 'yeso', 2.4], madera: [.5, 0, 'madera', .9], tarima: [.42, 0, 'tarima', 1.6], gres: [.26, 0, 'gres', 1.6], azulejo: [.16, 0, 'azulejo', 1], listones: [.6, 0, 'listones', 2], viga: [.75, 0, 'madera', 2],
-    cortina: [.95, 0, 'trama', .5], blanco: [.32, 0], negro: [.35, 0], metal: [.34, .55], sofa: [.95, 0, 'trama', .8], cojin: [.95, 0, 'trama', .8], manta: [1, 0, 'trama', .9], alfombra: [1, 0, 'trama', 1.2], mesa: [.38, 0, 'madera', .7], mesab: [.4, 0], teja: [.5, 0, 'yeso', 2], tierra: [.86, 0, 'tierra', 2], camino: [.6, 0, 'tierra', 2.5], piedra: [.5, 0, 'yeso', 3],
+    cortina: [.95, 0, 'trama', .5], blanco: [.32, 0], negro: [.35, 0], roble: [.45, 0, 'madera', .7], puertaE: [.5, 0, 'madera', 1], hierro: [.42, .5], metal: [.34, .55], sofa: [.95, 0, 'trama', .8], cojin: [.95, 0, 'trama', .8], manta: [1, 0, 'trama', .9], alfombra: [1, 0, 'trama', 1.2], mesa: [.38, 0, 'madera', .7], mesab: [.4, 0], teja: [.5, 0, 'yeso', 2], tierra: [.86, 0, 'tierra', 2], camino: [.6, 0, 'tierra', 2.5], piedra: [.5, 0, 'yeso', 3],
     tronco: [.85, 0, 'madera', 4], olivo: [.6, 0, 'tierra', 4], vidrio: [.06, 0], nevera: [.3, 0], pantalla: [.12, 0], tele: [.12, 0], agua: [.05, 0], lona: [.62, 0, 'yeso', .6], bota: [.3, 0], mano: [.85, 0], cara: [1, 0], visillo: [1, 0], paves: [.15, 0] };
   let pbr = true; try { pbr = JSON.parse(localStorage.getItem('pastor-trevejo-1')).aj.cal !== 'baja'; } catch (e) { /* sin partida */ }
   const fabrica = (n, o, K = THREE.MeshLambertMaterial) => { if (!pbr || K === THREE.MeshBasicMaterial) return new K(o); const p = FIS[n] || [.75, 0], q = Object.assign({}, o); delete q.specular; delete q.shininess; q.roughness = p[0]; q.metalness = p[1]; if (p[2]) { q.bumpMap = Rl[p[2]]; q.bumpScale = p[3]; } return new THREE.MeshStandardMaterial(q); };
@@ -134,14 +135,22 @@ const Casa = (() => {
 
   // ---------- puertas ----------
   const puertas = {};
-  const puerta = (id, x0, x1, y, z, giro, m = M.madera) => {
-    marco(x0, x1, y, y + 2.05, z); const g = new THREE.Group(); g.position.set(x0, y, z); scene.add(g); const w = x1 - x0;
-    const h = box(0.005, w - .005, .01, 2.04, -.022, .022, m, { c: false, p: g, uv: false }); h.position.set(w / 2, 1.025, 0);
-    [-1, 1].forEach(s => { cil(w - .09, 1.02, s * .045, .014, .014, .05, M.metal, g).rotation.x = Math.PI / 2; dec(w - .21, w - .08, 1.01, 1.03, s * .065 - .008, s * .065 + .008, M.metal, g); });
-    puertas[id] = { g, giro, a: 0, obj: 0, c: col(x0, x1, y, y + 2.05, z - .04, z + .04), x: (x0 + x1) / 2, y: y + 1.05, z };
+  // lado: hacia qué z abre (1 o -1). bis: bisagras en x0 (1) o en x1 (-1). El eje va en la cara de apertura, como en una puerta real.
+  const puerta = (id, x0, x1, y, z, lado, bis = 1, m = M.roble) => {
+    marco(x0, x1, y, y + 2.05, z, M.roble); const E = M.roble, a = (q, w) => [Math.min(q, w), Math.max(q, w)];
+    dec(x0, x0 + .02, y, y + 2.05, z - .073, z + .073, E); dec(x1 - .02, x1, y, y + 2.05, z - .073, z + .073, E); dec(x0 + .02, x1 - .02, y + 2.03, y + 2.05, z - .073, z + .073, E);
+    const t = a(z - lado * .022, z + lado * .008); dec(x0 + .02, x0 + .034, y, y + 2.03, ...t, E); dec(x1 - .034, x1 - .02, y, y + 2.03, ...t, E); dec(x0 + .034, x1 - .034, y + 2.016, y + 2.03, ...t, E);
+    const g = new THREE.Group(), w = x1 - x0 - .046; g.position.set(bis > 0 ? x0 + .023 : x1 - .023, y, z + lado * .05); scene.add(g);
+    dec(...a(0, bis * w), .008, 2.026, ...a(-lado * .04, 0), m, g);
+    [.25, 1.05, 1.8].forEach(q => cil(-bis * .001, q, lado * .006, .007, .007, .09, M.hierro, g));
+    const man = new THREE.Group(); man.position.set(bis * (w - .065), 1.03, -lado * .02); g.add(man);
+    [-1, 1].forEach(q => { dec(bis * (w - .065) - .02, bis * (w - .065) + .02, .93, 1.12, ...a(-lado * .02 + q * .0195, -lado * .02 + q * .025), M.hierro, g);
+      const c = new THREE.CatmullRomCurve3([[0, 0, .02], [0, 0, .052], [-bis * .02, .004, .064], [-bis * .065, .008, .062], [-bis * .105, -.004, .058], [-bis * .125, -.014, .05]].map(v => new THREE.Vector3(v[0], v[1], v[2] * q))); const o = new THREE.Mesh(new THREE.TubeGeometry(c, 18, .0085, 9), M.hierro); o.castShadow = true; man.add(o); bola(-bis * .125, -.014, .05 * q, .0085, M.hierro, man); });
+    puertas[id] = { g, man, w, bis, hx: g.position.x, hz: g.position.z, giro: lado * bis * 1.6, a: 0, obj: 0, ult: 0, mt: 0, c: col(x0, x1, y, y + 2.05, z - (lado > 0 ? .04 : .06), z + (lado > 0 ? .06 : .04)), x: (x0 + x1) / 2, y: y + 1.05, y0: y, z };
   };
-  mat('puertaE', { color: 0x4a2c1b, map: T.madera });
-  puerta('entrada', 4.6, 5.5, 0, 5, 1.75, M.puertaE); puerta('cocina', 7.6, 8.5, 0, 3.2, -1.7); puerta('bano', 9.2, 10, 0, 1.8, 1.6); puerta('dorm', 8, 8.9, P1, 1.7, 1.65);
+  mat('puertaE', { color: 0x4a2c1b, map: T.madera }); mat('roble', { map: T.roble }); mat('hierro', { color: 0x23211f });
+  // todas abren hacia dentro del cuarto, como en el corto
+  puerta('entrada', 4.6, 5.5, 0, 5, -1, 1, M.puertaE); puerta('cocina', 7.6, 8.5, 0, 3.2, 1, 1); puerta('bano', 9.2, 10, 0, 1.8, -1, -1); puerta('dorm', 8, 8.9, P1, 1.7, 1, 1);
   [[5.92, 6.08, 0, 2.05, 1.93, 2], [5.92, 6.08, 0, 2.05, 3, 3.07], [5.92, 6.08, 2.05, 2.12, 1.93, 3.07]].forEach(a => dec(...a, M.madera));
 
   // ---------- salón ----------
@@ -174,7 +183,7 @@ const Casa = (() => {
   box(1.4, 3.4, 0, 2.05, 4.65, 4.94, M.mesa); for (let r = 0; r < 4; r++) { dec(1.45, 3.35, .12 + r * .48, .52 + r * .48, 4.63, 4.655, M.negro); let x = 1.5; while (x < 3.25) { const w = .025 + R() * .035, h = .2 + R() * .13; if (R() > .12) dec(x, x + w, .12 + r * .48, .12 + r * .48 + h, 4.58, 4.65, [M.sangre, M.manta, M.papel, M.olivo, M.mesa, M.metal][R() * 6 | 0]); x += w + .004; } }
   box(5.55, 5.94, 0, .5, .3, 1.75, M.mesab); dec(5.72, 5.76, .56, 1.2, .45, 1.6, M.negro); dec(5.7, 5.85, .5, .56, .9, 1.15, M.negro);
   cil(4.9, .02, .5, .14, .14, .03, M.negro); cil(4.9, .85, .5, .012, .012, 1.65, M.metal); const pantalla2 = cil(4.9, 1.72, .5, .17, .07, .16, M.bomb); pantalla2.castShadow = false; col(4.8, 5, 0, 1.7, .4, .6);
-  const cuadro = (x, y, z, ry, w, h, t) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); dec(-w / 2 - .03, w / 2 + .03, -h / 2 - .03, h / 2 + .03, -.012, .008, M.negro, g); const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t })); p.position.z = .01; g.add(p); return g; };
+  const cristales = []; const cuadro = (x, y, z, ry, w, h, t) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); dec(-w / 2 - .03, w / 2 + .03, -h / 2 - .03, h / 2 + .03, -.012, .008, M.negro, g); const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t })); p.position.z = .01; g.add(p); cristales.push([g, w, h]); return g; };
   cuadro(5.93, 2.32, 2.5, -Math.PI / 2, .5, .2, T.monte); cuadro(4.1, 1.6, 4.94, Math.PI, .55, .4, T.monte); cuadro(6.9, 1.6, 1.86, 0, .4, .3, T.monte); cuadro(11, 1.6, 3.14, Math.PI, .4, .3, T.foto); cuadro(10.4, P1 + 1.6, 1.64, Math.PI, .45, .34, T.monte);
   // ---------- cocina ----------
   const mc = M.blanco;
@@ -193,7 +202,7 @@ const Casa = (() => {
   const mn = new THREE.MeshLambertMaterial({ color: 0xffffff }); new THREE.TextureLoader().load('nota.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; mn.map = t; mn.color.set(0xd8e2e2); mn.needsUpdate = true; });
   const np = new THREE.Mesh(new THREE.PlaneGeometry(.42, .27), mn); np.position.z = .008; nota.add(np); const cu = cil(.02, .17, .1, .013, .013, .13, M.negro, nota); cu.rotation.x = Math.PI / 2 - .3; dec(.01, .03, .125, .15, 0, .06, M.metal, nota);
   // ---------- baño ----------
-  box(8.6, 9.1, 0, .8, .9, 1.7, mc); dec(8.56, 8.58, 1.2, 1.9, 1, 1.6, M.metal); box(9.4, 9.8, 0, .4, -.5, .1, mc); dec(9.38, 9.82, .4, .8, -.55, -.38, mc);
+  box(8.6, 9.1, 0, .8, .9, 1.7, mc); dec(8.55, 8.572, 1.17, 1.93, .97, 1.63, M.hierro); box(9.4, 9.8, 0, .4, -.5, .1, mc); dec(9.38, 9.82, .4, .8, -.55, -.38, mc);
   // ---------- dormitorio ----------
   box(9.6, 11.4, P1, P1 + .45, 3.2, 4.8, M.mesa); dec(9.6, 11.4, P1 + .45, P1 + .6, 3.22, 4.78, M.manta); dec(11, 11.38, P1 + .6, P1 + .72, 3.3, 3.95, M.papel); dec(11, 11.38, P1 + .6, P1 + .72, 4.05, 4.7, M.papel); dec(11.38, 11.45, P1, P1 + 1.1, 3.1, 4.9, M.madera);
   const marcoF = new THREE.Group(); marcoF.position.set(10.75, P1 + .02, 2.75); marcoF.rotation.set(-Math.PI / 2, 0, .5); scene.add(marcoF); dec(-.16, .16, -.13, .13, -.01, .01, M.negro, marcoF); const mf = new THREE.Mesh(new THREE.PlaneGeometry(.27, .2), new THREE.MeshLambertMaterial({ map: T.foto })); mf.position.z = .012; marcoF.add(mf); for (let i = 0; i < 9; i++) { const v = new THREE.Mesh(new THREE.CircleGeometry(.03 + R() * .03, 3), M.vidrio); v.position.set(R() * .7 - .35, R() * .6 - .3, .004); v.rotation.z = R() * 6; marcoF.add(v); }
@@ -261,5 +270,5 @@ const Casa = (() => {
     if (x >= 12 && x < 14.16 && z < 1.75 && z > .2) return 1.45 + (14.16 - x) / 2.16 * 1.45;
     return y > 1.45 ? P1 : z > 5.05 && x < 7 || z > 6.9 ? -.1 : 0;
   };
-  return { fabrica, h: { dec, box, cil, bola, tex, col }, pantalla2, scene, cols, L, M, puertas, nev, cab, nota, marcoF, hoja, hoja2, venta, visD, cap1, pen, movil, pantalla, fig, llover, lluvia, ambiente, destello, sombras, alto, colg, P1, col, get momento() { return momento; } };
+  return { cristales, fabrica, h: { dec, box, cil, bola, tex, col }, pantalla2, scene, cols, L, M, puertas, nev, cab, nota, marcoF, hoja, hoja2, venta, visD, cap1, pen, movil, pantalla, fig, llover, lluvia, ambiente, destello, sombras, alto, colg, P1, col, get momento() { return momento; } };
 })();

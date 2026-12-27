@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plano de la casa</title>
+<meta name="claude:search" content="Editor de planos de una casa de dos plantas sobre papel cuadriculado. Se añaden habitaciones, puertas, ventanas, escaleras, muebles y marcas de escena, se arrastran y se estiran con el dedo o el ratón, y se guarda solo. Parecido a un dibujador de planos sencillo o floor planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101a20);--ink:light-dark(#13242e,#eaf2f5);--soft:light-dark(#51636d,#9fb3bd);--grid:light-dark(#dbe7ec,#1d2c35);--grid2:light-dark(#b3cbd5,#2c414d);--sala:light-dark(#bfe3ee,#1f4a5a);--fuera:light-dark(#e6e3d8,#33372f);--obj:light-dark(#fbfbf2,#2b3b44);--ac:light-dark(#c8105f,#ff6ba9);--acin:light-dark(#fff,#2a0014);--panel:light-dark(#eef5f8,#16232b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 300px;grid-template-areas:"top top" "map side" "bar side";overflow:hidden}
+header{grid-area:top;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px}
+h1{font-size:24px;font-weight:800;line-height:1.05;margin:0}
+#est{color:var(--soft);font-size:14px;margin-right:auto}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:8px;background:var(--panel);cursor:pointer;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],button.si{background:var(--ac);color:var(--acin)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.seg{display:flex;gap:4px}
+#map{grid-area:map;position:relative;border-top:1px solid var(--grid2)}
+svg#s{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;user-select:none;-webkit-user-select:none}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:4px}
+#aviso{position:absolute;left:12px;top:12px;right:12px;margin:auto;width:fit-content;max-width:calc(100% - 24px);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;pointer-events:none;font-size:15px}
+#aviso[hidden]{display:none}
+#bar{grid-area:bar;display:flex;gap:6px;overflow-x:auto;padding:8px 16px;border-top:1px solid var(--grid2)}
+#bar button{flex:none;white-space:nowrap}
+aside{grid-area:side;background:var(--panel);padding:16px;overflow:auto}
+aside button{background:var(--bg)}aside button.si{background:var(--ac)}
+h2{font-size:18px;margin:0 0 10px;line-height:1.2}
+aside p{margin:0 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+input,textarea{display:block;width:100%;min-height:44px;font-size:16px;font-weight:400;border:1px solid var(--grid2);border-radius:8px;background:var(--bg);padding:8px 10px;margin-top:3px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fila{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#gen{border-top:1px solid var(--grid2);padding-top:14px;margin-top:6px}
+@media(max-width:760px){body{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);grid-template-areas:"top" "map" "bar" "side"}aside{max-height:34vh;padding:12px 16px}header{padding:8px 16px}h1{font-size:20px}header button{padding:0 9px;font-size:15px}header{gap:6px}#est{font-size:13px}#pis{margin-right:auto}h1+#est{flex:1 0 50%}}
+svg text{font-family:Overpass,system-ui,sans-serif;fill:var(--ink);pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Plano de la casa</h1><span id="est" role="status">Abriendo…</span>
+  <div class="seg" id="pis"><button id="p0" aria-pressed="true">Planta baja</button><button id="p1" aria-pressed="false">Planta de arriba</button></div>
+  <div class="seg"><button id="des" disabled>Deshacer</button></div>
+</header>
+<main id="map"><svg id="s" role="application" aria-label="Plano. Toca una pieza para elegirla y arrástrala para moverla"></svg><div id="aviso" hidden></div>
+  <div id="zoom"><button id="zm" aria-label="Alejar">−</button><button id="zp" aria-label="Acercar">+</button><button id="zt">Ver todo</button></div></main>
+<nav id="bar" aria-label="Añadir al plano"></nav>
+<aside>
+  <section id="ed"></section>
+  <section id="gen"><label>Notas para Claude<textarea id="notas" rows="4" placeholder="Cualquier cosa que no se vea en el dibujo: alturas, colores, qué hay detrás…"></textarea></label>
+  <div class="fila"><button id="cop">Copiar el plano como texto</button></div><textarea id="txt" rows="5" readonly hidden aria-label="Plano como texto"></textarea></section>
+</aside>
+<script>
+{
+const $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg', r2 = v => Math.round(v * 100) / 100, im = (v, p = .25) => r2(Math.round(v / p) * p);
+// Pieza: {id, t, p(planta 0/1), x, y, w, h (metros), n(nombre), nota, f(0-3, giro o sentido)}
+const BASE = [['sala',0,0,0,6,5,'Salón'],['sala',0,6,1.75,6,1.5,'Pasillo'],['sala',0,7,3.25,4,3.5,'Cocina'],['sala',0,8.5,-.5,2.5,2.25,'Baño'],['escalera',0,12,.25,3.5,3,'Escalera'],
+['puerta',0,4.6,4.92,.9,.16,'Entrada',2],['puerta',0,7.6,3.17,.9,.16,'Cocina',0],['puerta',0,9.2,1.67,.8,.16,'Baño',3],['puerta',0,5.92,2,.16,1,'Hueco sin puerta',4],
+['ventana',0,-.08,1.3,.16,1.6,''],['ventana',0,2.3,-.08,1.6,.16,''],['ventana',0,10.92,5,.16,1.2,''],
+['mueble',0,.3,1.2,.8,1.9,'Mesa'],['mueble',0,8.6,.9,.5,.8,'Lavabo y espejo'],['mueble',0,10.2,-.5,.75,2.2,'Bañera'],
+['sala',1,6,.25,6,1.5,'Pasillo de arriba'],['sala',1,7,1.75,4.5,3.75,'Dormitorio'],['escalera',1,12,.25,3.5,3,'Escalera'],['puerta',1,8,1.67,.9,.16,'Dormitorio',0],['ventana',1,6.92,2.9,.16,1.3,'']];
+const TIPOS = { sala: ['Habitación', 3, 3], garaje: ['Garaje', 3, 5.5], fuera: ['Patio o terraza', 3, 2], puerta: ['Puerta', .9, .16], ventana: ['Ventana', 1.2, .16], escalera: ['Escalera', 2.5, 1], mueble: ['Mueble', 1, .6], marca: ['Marca de escena', .5, .5] };
+const NOMBRES = ['Salón', 'Cocina', 'Baño', 'Dormitorio', 'Pasillo', 'Garaje', 'Trastero'];
+let S = { o: BASE.map(([t, p, x, y, w, h, n, f = 0], i) => ({ id: 'b' + i, t, p, x, y, w, h, n, f, nota: '' })), notas: '' };
+let piso = 0, sel = null, V = null, hist = [], db = null, listo = false, sucio = false, guardando = false, antes = '';
+const de = id => S.o.find(o => o.id === id), aqui = () => S.o.filter(o => o.p === piso), esMuro = o => o.t === 'puerta' || o.t === 'ventana', esSala = o => ['sala', 'garaje', 'fuera'].includes(o.t);
+const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = !t; clearTimeout(aviso.t); if (t) aviso.t = setTimeout(() => { $('aviso').hidden = true; }, 3500); };
+const el = (n, a, pa, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; pa.append(e); return e; };
+
+const encajar = () => { const o = aqui().length ? aqui() : S.o, b = $('s').getBoundingClientRect(); let x0 = 0, y0 = 0, x1 = 10, y1 = 6; if (o.length) { x0 = Math.min(...o.map(a => a.x)); y0 = Math.min(...o.map(a => a.y)); x1 = Math.max(...o.map(a => a.x + a.w)); y1 = Math.max(...o.map(a => a.y + a.h)); } const k = Math.min(b.width / (x1 - x0 + 1.6), b.height / (y1 - y0 + 1.6)); V = { k, x: (x0 + x1) / 2 - b.width / k / 2, y: (y0 + y1) / 2 - b.height / k / 2 }; };
+const aMetros = e => { const b = $('s').getBoundingClientRect(); return [V.x + (e.clientX - b.left) / V.k, V.y + (e.clientY - b.top) / V.k]; };
+
+// puertas: f = 0..3 (lado al que abre y lado de las bisagras), 4 = hueco sin hoja
+const hoja = (g, o) => { const ho = o.w >= o.h, L = ho ? o.w : o.h, cx = o.x + o.w / 2, cy = o.y + o.h / 2, lado = o.f < 2 ? 1 : -1, bis = o.f % 2 ? 1 : -1, P = (a, b) => ho ? [cx + a, cy + b] : [cx + b, cy + a], a = P(bis * L / 2, 0), b = P(bis * L / 2, lado * L), c = P(-bis * L / 2, 0), sw = (ho ? 1 : -1) * lado * bis > 0 ? 1 : 0;
+  el('rect', { x: o.x, y: o.y, width: o.w, height: o.h, fill: 'var(--bg)' }, g); if (o.f === 4) { el('rect', { x: o.x, y: o.y, width: o.w, height: o.h, fill: 'none', stroke: 'var(--ac)', 'stroke-width': .04, 'stroke-dasharray': '.12 .08' }, g); return; }
+  el('path', { d: `M${b}A${L} ${L} 0 0 ${sw} ${c}`, fill: 'none', stroke: 'var(--ac)', 'stroke-width': .03, 'stroke-dasharray': '.1 .07' }, g); el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'var(--ac)', 'stroke-width': .08 }, g); };
+const pinta = () => { const s = $('s'), b = s.getBoundingClientRect(); if (!b.width) return; if (!V) encajar(); s.replaceChildren(); s.setAttribute('viewBox', `${V.x} ${V.y} ${b.width / V.k} ${b.height / V.k}`);
+  const W = b.width / V.k, H = b.height / V.k, d = el('defs', {}, s); [['g1', .5, 'var(--grid)', 1], ['g2', 1, 'var(--grid2)', 1]].forEach(([i, t, c, w]) => { const p = el('pattern', { id: i, width: t, height: t, patternUnits: 'userSpaceOnUse' }, d); el('path', { d: `M${t} 0H0V${t}`, fill: 'none', stroke: c, 'stroke-width': w / V.k }, p); });
+  if (V.k > 14) el('rect', { x: V.x, y: V.y, width: W, height: H, fill: 'url(#g1)' }, s); el('rect', { x: V.x, y: V.y, width: W, height: H, fill: 'url(#g2)' }, s);
+  S.o.filter(o => o.p !== piso && (esSala(o) || o.t === 'escalera')).forEach(o => el('rect', { x: o.x, y: o.y, width: o.w, height: o.h, fill: 'none', stroke: 'var(--soft)', 'stroke-width': 1.5 / V.k, 'stroke-dasharray': `${6 / V.k} ${5 / V.k}`, opacity: .6 }, s));
+  const ord = { fuera: 0, garaje: 1, sala: 1, escalera: 2, mueble: 3, ventana: 4, puerta: 5, marca: 6 }, F = px => px / V.k;
+  aqui().sort((a, c) => ord[a.t] - ord[c.t] || c.w * c.h - a.w * a.h).forEach(o => { const g = el('g', { 'data-id': o.id, style: 'cursor:move' }, s), R = (x, m = 0) => el('rect', { x: o.x - m, y: o.y - m, width: o.w + 2 * m, height: o.h + 2 * m, ...x }, g), cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+    if (esSala(o)) R({ fill: o.t === 'sala' ? 'var(--sala)' : 'var(--fuera)', stroke: 'var(--ink)', 'stroke-width': o.t === 'fuera' ? .05 : .16, 'stroke-dasharray': o.t === 'fuera' ? '.2 .14' : 'none' });
+    if (o.t === 'mueble') R({ fill: 'var(--obj)', stroke: 'var(--ink)', 'stroke-width': .03, rx: .05 });
+    if (o.t === 'ventana') { R({ fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': .03 }); const ho = o.w >= o.h; el('line', ho ? { x1: o.x, x2: o.x + o.w, y1: cy, y2: cy, stroke: 'var(--ink)', 'stroke-width': .03 } : { y1: o.y, y2: o.y + o.h, x1: cx, x2: cx, stroke: 'var(--ink)', 'stroke-width': .03 }, g); }
+    if (o.t === 'escalera') { R({ fill: 'var(--obj)', stroke: 'var(--ink)', 'stroke-width': .06 }); const ho = o.f % 2 === 0, L = ho ? o.w : o.h; for (let q = .28; q < L - .05; q += .28) el('line', ho ? { x1: o.x + q, x2: o.x + q, y1: o.y, y2: o.y + o.h, stroke: 'var(--ink)', 'stroke-width': .02 } : { y1: o.y + q, y2: o.y + q, x1: o.x, x2: o.x + o.w, stroke: 'var(--ink)', 'stroke-width': .02 }, g);
+      const m = Math.max(.2, L / 2 - .3), a = o.f * Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a), t = [cx + ux * m, cy + uy * m]; el('path', { d: `M${cx - ux * m} ${cy - uy * m}L${t}M${t[0] - ux * .25 - uy * .2} ${t[1] - uy * .25 + ux * .2}L${t}L${t[0] - ux * .25 + uy * .2} ${t[1] - uy * .25 - ux * .2}`, fill: 'none', stroke: 'var(--ac)', 'stroke-width': .06 }, g); }
+    if (o.t === 'puerta') hoja(g, o);
+    if (o.t === 'marca') { el('circle', { cx, cy, r: Math.max(.25, F(13)), fill: 'var(--ac)' }, g); el('text', { x: cx, y: cy + F(5), 'font-size': F(15), 'font-weight': 800, 'text-anchor': 'middle', style: 'fill:var(--acin)' }, g, S.o.filter(a => a.t === 'marca').indexOf(o) + 1); }
+    R({ fill: 'transparent' }, esMuro(o) ? Math.max(.08, F(12)) : 0);
+    if (esSala(o) || o.t === 'mueble' || o.t === 'escalera') { const ch = o.n.length || 1, fs = Math.min(F(esSala(o) ? 17 : 13), o.w / ch * 1.75, o.h * .5); if (fs * V.k > 6.5) { const y = esSala(o) ? cy : cy + fs * .35; el('text', { x: cx, y, 'font-size': fs, 'font-weight': esSala(o) ? 800 : 600, 'text-anchor': 'middle', stroke: o.t === 'escalera' ? 'var(--obj)' : 'none', 'stroke-width': F(4), 'paint-order': 'stroke' }, g, o.n); if (esSala(o) && o.h * V.k > 46 && o.w * V.k > 110) el('text', { x: cx, y: y + F(17), 'font-size': F(13), 'text-anchor': 'middle' }, g, `${fmt(o.w)} × ${fmt(o.h)} m`); } } });
+  const o = de(sel); if (o && o.p === piso) { el('rect', { x: o.x, y: o.y, width: o.w, height: o.h, fill: 'none', stroke: 'var(--ac)', 'stroke-width': F(3), 'pointer-events': 'none' }, s); if (o.t !== 'marca') asas(o).forEach(([k, x, y]) => { const g = el('g', { 'data-asa': k, style: 'cursor:pointer' }, s); el('circle', { cx: x, cy: y, r: F(20), fill: 'transparent' }, g); el('circle', { cx: x, cy: y, r: F(8), fill: 'var(--bg)', stroke: 'var(--ac)', 'stroke-width': F(3) }, g); }); } };
+const fmt = v => String(r2(v)).replace('.', ',');
+const asas = o => esMuro(o) ? (o.w >= o.h ? [['o', o.x, o.y + o.h / 2], ['e', o.x + o.w, o.y + o.h / 2]] : [['n', o.x + o.w / 2, o.y], ['s', o.x + o.w / 2, o.y + o.h]]) : [['no', o.x, o.y], ['ne', o.x + o.w, o.y], ['so', o.x, o.y + o.h], ['se', o.x + o.w, o.y + o.h]];
+
+// puertas y ventanas se pegan a la pared más cercana
+const pegar = o => { const L = Math.max(o.w, o.h), cx = o.x + o.w / 2, cy = o.y + o.h / 2; let b = null, bd = .9; aqui().filter(esSala).forEach(r => { [r.y, r.y + r.h].forEach(y => { const d = Math.abs(cy - y) + Math.max(0, r.x - cx, cx - r.x - r.w); if (d < bd) { bd = d; b = { ho: 1, y, a: r.x, z: r.x + r.w }; } }); [r.x, r.x + r.w].forEach(x => { const d = Math.abs(cx - x) + Math.max(0, r.y - cy, cy - r.y - r.h); if (d < bd) { bd = d; b = { ho: 0, x, a: r.y, z: r.y + r.h }; } }); }); if (!b) return; const li = (c, a, z) => z - a < L ? a : Math.max(a, Math.min(z - L, im(c - L / 2, .1))); if (b.ho) Object.assign(o, { w: L, h: .16, x: r2(li(cx, b.a, b.z)), y: r2(b.y - .08) }); else Object.assign(o, { w: .16, h: L, x: r2(b.x - .08), y: r2(li(cy, b.a, b.z)) }); };
+const copia = () => JSON.stringify(S), foto = () => { antes = copia(); }, cambio = () => { if (copia() === antes) return; hist.push(antes); if (hist.length > 80) hist.shift(); $('des').disabled = false; guardar(); };
+const hacer = f => { foto(); f(); cambio(); pinta(); };
+
+// ---------- tocar ----------
+const dedos = new Map(); let ac = null;
+$('s').addEventListener('pointerdown', e => { if (!listo) return; $('s').setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 2) { if (ac && ac.o) { S = JSON.parse(antes); pinta(); } const [a, b] = [...dedos.values()]; ac = { z: Math.hypot(a[0] - b[0], a[1] - b[1]), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; } if (dedos.size > 2) return;
+  const [x, y] = aMetros(e), asa = e.target.closest('[data-asa]'), g = e.target.closest('[data-id]'); foto(); if (asa) { ac = { o: de(sel), asa: asa.dataset.asa, i: { ...de(sel) } }; return; } if (g) { const o = de(g.dataset.id); if (sel !== o.id) { sel = o.id; panel(); } const v = esSala(o) ? dentro(o) : []; ac = { o, x, y, i: { x: o.x, y: o.y }, v, k: 0 }; pinta(); return; } ac = { pan: [e.clientX, e.clientY], v: { ...V }, k: 0 }; });
+// al mover una habitación, lo que tiene dentro y en sus paredes va con ella
+const dentro = r => aqui().filter(o => { if (o === r || esSala(o)) return false; const x = o.x + o.w / 2, y = o.y + o.h / 2; if (!(x > r.x - .1 && x < r.x + r.w + .1 && y > r.y - .1 && y < r.y + r.h + .1)) return false; return true; }).map(o => ({ o, x: o.x, y: o.y }));
+$('s').addEventListener('pointermove', e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]); if (!ac) return; if (ac.z) { const [a, b] = [...dedos.values()]; if (!b) return; const d = Math.hypot(a[0] - b[0], a[1] - b[1]), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; V.x -= (c[0] - ac.c[0]) / V.k; V.y -= (c[1] - ac.c[1]) / V.k; zoom(d / ac.z, c); ac.z = d; ac.c = c; return; }
+  if (ac.pan) { const dx = e.clientX - ac.pan[0], dy = e.clientY - ac.pan[1]; if (Math.hypot(dx, dy) > 6) ac.k = 1; if (ac.k) { V.x = ac.v.x - dx / V.k; V.y = ac.v.y - dy / V.k; pinta(); } return; }
+  const [x, y] = aMetros(e), o = ac.o; if (ac.asa) { const i = ac.i, m = esMuro(o) ? .4 : .3, p = esMuro(o) ? .1 : .25; if (ac.asa.includes('e')) o.w = Math.max(m, im(x, p) - i.x); if (ac.asa.includes('s')) o.h = Math.max(m, im(y, p) - i.y); if (ac.asa.endsWith('o') ) { const q = Math.min(im(x, p), i.x + i.w - m); o.w = r2(i.x + i.w - q); o.x = q; } if (ac.asa.startsWith('n')) { const q = Math.min(im(y, p), i.y + i.h - m); o.h = r2(i.y + i.h - q); o.y = q; } o.w = r2(o.w); o.h = r2(o.h); }
+  else { const dx = x - ac.x, dy = y - ac.y; if (Math.hypot(dx, dy) * V.k > 5) ac.k = 1; if (!ac.k) return; const p = o.t === 'mueble' || esMuro(o) ? .1 : .25; o.x = im(ac.i.x + dx, p); o.y = im(ac.i.y + dy, p); ac.v.forEach(q => { q.o.x = r2(q.x + o.x - ac.i.x); q.o.y = r2(q.y + o.y - ac.i.y); }); if (esMuro(o)) pegar(o); }
+  pinta(); });
+const suelta = e => { if (!dedos.delete(e.pointerId)) return; if (ac && ac.o) { cambio(); panel(); pinta(); } else if (ac && ac.pan && !ac.k) { sel = null; panel(); pinta(); } if (!ac?.z || !dedos.size) ac = null; };
+$('s').addEventListener('pointerup', suelta); $('s').addEventListener('pointercancel', suelta);
+const zoom = (f, c) => { const b = $('s').getBoundingClientRect(), px = (c ? c[0] : b.left + b.width / 2) - b.left, py = (c ? c[1] : b.top + b.height / 2) - b.top, k = Math.max(8, Math.min(220, V.k * f)); V.x += px / V.k - px / k; V.y += py / V.k - py / k; V.k = k; pinta(); };
+$('s').addEventListener('wheel', e => { e.preventDefault(); if (V) zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .006), [e.clientX, e.clientY]); }, { passive: false });
+$('zp').onclick = () => zoom(1.3); $('zm').onclick = () => zoom(1 / 1.3); $('zt').onclick = () => { encajar(); pinta(); };
+[0, 1].forEach(p => { $('p' + p).onclick = () => { piso = p; sel = null; [0, 1].forEach(q => $('p' + q).setAttribute('aria-pressed', q === p)); encajar(); panel(); pinta(); }; });
+const deshacer = () => { if (!hist.length) return; S = JSON.parse(hist.pop()); if (!de(sel)) sel = null; $('des').disabled = !hist.length; $('notas').value = S.notas; guardar(); panel(); pinta(); }; $('des').onclick = deshacer;
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName) || !listo) return; if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); deshacer(); } const o = de(sel); if (!o) return; if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); borrar(); } const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (m) { e.preventDefault(); hacer(() => { o.x = r2(o.x + m[0] * .1); o.y = r2(o.y + m[1] * .1); }); panel(); } });
+
+// ---------- añadir ----------
+Object.entries(TIPOS).forEach(([t, [n, w, h]]) => { const b = document.createElement('button'); b.textContent = '+ ' + n; b.id = 'mas-' + t; b.onclick = () => { if (!listo) return; const c = $('s').getBoundingClientRect(); hacer(() => { const o = { id: nuevoId(), t, p: piso, x: im(V.x + c.width / V.k / 2 - w / 2), y: im(V.y + c.height / V.k / 2 - h / 2), w, h, n: ['puerta', 'ventana', 'marca'].includes(t) ? '' : n, nota: '', f: 0 }; const q = de(sel); if (esMuro(o) && q && esSala(q)) { o.x = q.x + q.w / 2 - w / 2; o.y = q.y + q.h - .08; } S.o.push(o); if (esMuro(o)) pegar(o); sel = o.id; }); panel(); aviso(esMuro(de(sel)) ? 'Arrástrala hasta su pared: se pega sola' : 'Arrástrala a su sitio' + (t === 'marca' ? ' y escribe qué pasa ahí' : ' y estírala por las esquinas')); }; $('bar').append(b); });
+const borrar = () => { hacer(() => { S.o = S.o.filter(o => o.id !== sel); }); sel = null; panel(); pinta(); };
+const boton = (t, f, c = '') => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; b.className = c; return b; };
+const campo = (id, t, v, f, num) => { const l = document.createElement('label'), i = document.createElement(id === 'c-nota' ? 'textarea' : 'input'); l.textContent = t; i.id = id; i.value = v; if (num) i.inputMode = 'decimal'; if (id === 'c-nota') i.rows = 2; i.onfocus = foto; i.oninput = () => { f(i.value); pinta(); guardar(); }; i.onchange = () => { cambio(); foto(); if (num) panel(); }; l.append(i); return l; };
+const panel = () => { const p = $('ed'), o = de(sel); p.replaceChildren(); const h = document.createElement('h2'), fila = () => { const d = document.createElement('div'); d.className = 'fila'; p.append(d); return d; }; p.append(h);
+  if (!o) { h.textContent = 'Corrige este plano'; const t = document.createElement('p'); t.textContent = 'Es la casa que hay ahora en el juego. Toca una pieza para cambiarla, o añade las que falten con los botones de abajo. Cada cuadro pequeño es medio metro; a ojo vale.'; p.append(t); return; }
+  h.textContent = TIPOS[o.t][0]; p.append(campo('c-nom', 'Nombre', o.n, v => { o.n = v.slice(0, 60); })); if (o.t === 'sala') { const d = fila(); NOMBRES.forEach(n => d.append(boton(n, () => { hacer(() => { o.n = n; }); panel(); }, o.n === n ? 'si' : ''))); }
+  const med = (k, v, m) => { const n = parseFloat(v.replace(',', '.')); if (n >= m && n < 60) o[k] = r2(n); };
+  if (esMuro(o)) p.append(campo('c-anc', 'Ancho (metros)', fmt(Math.max(o.w, o.h)), v => med(o.w >= o.h ? 'w' : 'h', v, .3), 1)); else if (o.t !== 'marca') { const d = document.createElement('div'); d.className = 'dos'; d.append(campo('c-anc', 'Ancho (m)', fmt(o.w), v => med('w', v, .2), 1), campo('c-lar', 'Largo (m)', fmt(o.h), v => med('h', v, .2), 1)); p.append(d); }
+  if (o.t === 'puerta') { const d = fila(); if (o.f < 4) d.append(boton('Abre hacia el otro lado', () => hacer(() => { o.f = (o.f + 2) % 4; })), boton('Bisagras al otro lado', () => hacer(() => { o.f ^= 1; }))); d.append(boton(o.f === 4 ? 'Poner puerta' : 'Hueco sin puerta', () => { hacer(() => { o.f = o.f === 4 ? 0 : 4; }); panel(); })); }
+  if (o.t === 'escalera') fila().append(boton('Girar hacia dónde sube', () => hacer(() => { o.f = (o.f + 1) % 4; })));
+  if (o.t === 'mueble') fila().append(boton('Girar', () => { hacer(() => { [o.w, o.h] = [o.h, o.w]; }); panel(); }));
+  p.append(campo('c-nota', o.t === 'marca' ? 'Qué pasa aquí en el corto' : 'Nota', o.nota || '', v => { o.nota = v.slice(0, 600); }));
+  fila().append(boton('Duplicar', () => { hacer(() => { const c = { ...o, id: nuevoId(), x: r2(o.x + .5), y: r2(o.y + .5) }; S.o.push(c); sel = c.id; }); panel(); }), boton(piso ? 'Pasar abajo' : 'Pasar arriba', () => { const n = 1 - piso, id = o.id; hacer(() => { o.p = n; }); $('p' + n).click(); sel = id; panel(); pinta(); }), boton('Borrar', borrar)); };
+$('notas').onfocus = foto; $('notas').oninput = () => { S.notas = $('notas').value.slice(0, 6000); guardar(); }; $('notas').onchange = () => { cambio(); foto(); };
+
+// ---------- texto ----------
+const texto = () => { const L = ['PLANO DE LA CASA (metros; x hacia la derecha, y hacia abajo)']; [0, 1].forEach(p => { L.push('', p ? 'PLANTA DE ARRIBA' : 'PLANTA BAJA'); S.o.filter(o => o.p === p).forEach(o => L.push(`- ${TIPOS[o.t][0]}${o.n ? ' «' + o.n + '»' : ''}: x ${o.x}, y ${o.y}, ancho ${o.w}, largo ${o.h}${o.t === 'puerta' || o.t === 'escalera' ? ', f ' + o.f : ''}${o.nota ? '. Nota: ' + o.nota : ''}`)); }); if (S.notas) L.push('', 'NOTAS: ' + S.notas); return L.join('\n'); };
+$('cop').onclick = async () => { const t = texto(); try { await navigator.clipboard.writeText(t); aviso('Copiado. Pégalo en el chat'); } catch { $('txt').hidden = false; $('txt').value = t; $('txt').focus(); $('txt').select(); aviso('Copia el texto del recuadro'); } };
+
+// ---------- guardar ----------
+const K = 'plano-casa', est = t => { $('est').textContent = t; }; let tg = 0;
+const guardar = () => { if (!listo) return; sucio = true; try { localStorage.setItem(K, copia()); } catch {} est('Guardando…'); clearTimeout(tg); tg = setTimeout(escribir, 900); };
+const escribir = async () => { if (!db) { est('Sin conexión con el guardado: usa «Copiar el plano como texto»'); return; } if (guardando) return; guardando = true; while (sucio) { sucio = false; try { await db.doc('planos/casa').set({ ...JSON.parse(copia()), hora: new Date().toISOString() }); est('Guardado'); try { localStorage.removeItem(K); } catch {} } catch { sucio = true; est('No se ha podido guardar. Lo intento otra vez…'); clearTimeout(tg); tg = setTimeout(escribir, 5000); break; } } guardando = false; };
+const valido = d => d && Array.isArray(d.o) ? { o: d.o.filter(o => o && TIPOS[o.t] && [o.x, o.y, o.w, o.h].every(Number.isFinite)).map(o => ({ id: String(o.id), t: o.t, p: o.p ? 1 : 0, x: o.x, y: o.y, w: o.w, h: o.h, n: String(o.n || ''), nota: String(o.nota || ''), f: Number(o.f) || 0 })), notas: String(d.notas || '') } : null;
+const abrir = (d, t) => { if (d) S = d; listo = true; $('notas').value = S.notas; V = null; panel(); pinta(); est(t); };
+const arranca = async previo => { panel(); pinta(); let loc = valido(previo?.S); try { loc = loc || valido(JSON.parse(localStorage.getItem(K))); } catch {}
+  const plazo = setTimeout(() => { if (!listo) { abrir(loc, 'Sin conexión con el guardado: usa «Copiar el plano como texto»'); } }, 12000);
+  try { const d = window.claude?.use ? await window.claude.use('db') : null; if (!d) throw 0; const q = await d.doc('planos/casa').get(); if (!q.exists && q.metadata?.fromCache) throw 0; clearTimeout(plazo); const ya = listo; db = d; if (ya) { if (sucio) escribir(); else abrir(valido(q.exists ? q.data() : null), 'Guardado'); return; } abrir(loc || valido(q.exists ? q.data() : null), q.exists ? 'Guardado' : 'Se guarda solo al cambiar algo'); if (loc) guardar(); }
+  catch { clearTimeout(plazo); if (!listo) abrir(loc, 'Sin conexión con el guardado: usa «Copiar el plano como texto»'); } };
+const ro = new ResizeObserver(() => { if (!ac) { V = null; pinta(); } }); ro.observe($('map'));
+window.claude?.hot?.snapshot?.(() => sucio ? { S } : {});
+if (window.claude?.hot?.ready) window.claude.hot.ready(arranca); else arranca(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

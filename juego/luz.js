@@ -122,15 +122,16 @@ const Luz = (() => {
     const lp = V(), luces = () => { nf++; const o = []; NOM.forEach((n, i) => { const l = L[n]; if (!l) return; const e = ve[n] || (ve[n] = { k: 0, o: 0 }); if ((nf + i) % 7 === 0 || nf < 3) e.o = l.intensity > 0 && !tapa(lp, l.position) ? 1 : 0; e.k += (e.o - e.k) * .12; if (e.k * l.intensity > .01) o.push([l, e.k * l.intensity]); }); o.sort((a, b) => b[1] - a[1]); for (let i = 0; i < 6; i++) { const p = uA.pL.value[i]; if (o[i]) { const l = o[i][0]; p.set(l.position.x, l.position.y, l.position.z, Math.min(o[i][1], 14)); uA.pC.value[i].set(l.color.r, l.color.g, l.color.b); } else p.w = 0; } };
 
     // si el equipo no llega, baja la resolución interna poco a poco (nunca la sube sola)
-    let ta = 0, sum = 0, cu = 0; const A = { auto: true, get nivel() { return q ? nivel : 'baja'; }, get factor() { return factor; }, puede, poner: n => { factor = 1; previo = 0; quieto = false; calienta = 2; poner(n); }, talla };
+    let ta = 0, sum = 0, cu = 0; const A = { auto: true, espejo: null, get nivel() { return q ? nivel : 'baja'; }, get factor() { return factor; }, puede, poner: n => { factor = 1; previo = 0; quieto = false; calienta = 2; poner(n); }, talla };
     let previo = 0, quieto = false, calienta = 2; // se comprueba que cada bajada sirve de algo; si no, se deshace
     const medir = () => { const n = performance.now(), d = n - ta; ta = n; if (!A.auto || quieto || d > 2000 || document.hidden) return; sum += d; if (++cu < 4 || cu < 90 && sum < 3000) return; const m = sum / cu; sum = cu = 0; if (calienta > 0) { calienta--; return; }
       if (previo && m > previo * .94) { factor = Math.min(1, factor / .82); quieto = true; talla(); return; } if (m > 23 && factor > .55) { previo = m; factor *= .82; talla(); } else previo = 0; };
     A.pinta = (tm, solo) => {
-      if (!q) { ren.setRenderTarget(null); ren.render(scene, cam); return; } if (!solo) medir();
+      const at = ren.shadowMap; if (A.espejo) { const s = q ? null : ren.getDrawingBufferSize(V2()); at.autoUpdate = !A.espejo.pinta(q ? nivel : 'baja', q ? W : s.x, q ? H : s.y); } // el reflejo ya ha puesto al día las sombras
+      if (!q) { ren.setRenderTarget(null); ren.render(scene, cam); at.autoUpdate = true; return; } if (!solo) medir();
       cUn.t.value = tm % 1000; cam.updateMatrixWorld(); lp.setFromMatrixPosition(cam.matrixWorld); uM.cp.value.copy(lp); uM.alto.value = H;
       const f = L.lin; uA.lP.value.copy(f.position); uA.lD.value.copy(f.target.position).sub(f.position).normalize(); uA.lC.value.set(f.color.r, f.color.g, f.color.b).multiplyScalar(f.intensity); uA.cosA.value = Math.cos(f.angle); uA.cosB.value = Math.cos(f.angle * (1 - f.penumbra)); motas.visible = f.intensity > 0;
-      ren.setRenderTarget(rt.col); ren.render(scene, cam);
+      ren.setRenderTarget(rt.col); ren.render(scene, cam); at.autoUpdate = true;
       cUn.tDepth.value = rt.col.depthTexture; cUn.px.value.set(1 / W, 1 / H); uA.escY.value = cam.projectionMatrix.elements[5] * .5;
       const so = f.shadow.map; uA.conS.value = so && f.intensity > 0 ? 1 : 0; if (so) { uA.tSom.value = so.texture; uA.mSom.value = f.shadow.matrix; } luces();
       const l = L.luna, alba = C.momento === 'alba'; uA.bruma.value.set(l.color.r, l.color.g, l.color.b).multiplyScalar(l.intensity * (alba ? .0035 : .006)); uS.mojado.value = alba ? .7 : 1;
