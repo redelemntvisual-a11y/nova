@@ -8,9 +8,9 @@
   const via = C.calzada, rio = []; for (let v = -6; v >= -60; v -= 1) rio.push(C.rioV(v)); const { u: uP, v: vP, y: yP } = C.puente, yR = C.rioV(vP)[2] + .02;
   const junto = (l, x, z) => { let b = 1e9, k = 0; for (let i = 0; i < l.length; i++) { const d = (l[i][0] - x) ** 2 + (l[i][1] - z) ** 2; if (d < b) { b = d; k = i; } } const p = l[k]; let y = p[2], m = b; for (const j of [k - 1, k + 1]) { const q = l[j]; if (!q) continue; const dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz))), d = (p[0] + dx * t - x) ** 2 + (p[1] + dz * t - z) ** 2; if (d < m) { m = d; y = p[2] + (q[2] - p[2]) * t; } } return [Math.sqrt(m), y]; };
   C.suelo = (x, z) => {
-    const u = U(x, z) - uP, w = Math.abs(W(x, z) - vP); if (w < 2.7 && u > -26) return yP; if (w < 2.5 && u > -33) return yR + (yP - yR) * S(-33, -26, u);
-    const c = x > -17 && x < 20.7 && z > -15 && z < 19.7 ? Math.max(G, C.campoY(x, z)) : C.campoY(x, z); let y = c; if (z > 34) { const [d, h] = junto(rio, x, z); if (d < 3.6) y = h + (c - h) * S(1.8, 3.6, d); } if (z < 41 && y === c) { const [d, h] = junto(via, x, z); if (d < 3.6) y = h + (c - h) * S(1.8, 3.6, d); } return Math.max(y, c); };
-  { const a0 = C.alto; C.alto = (x, z, y) => C.enFinca(x, z, -.3) ? a0(x, z, y) : C.suelo(x, z); }
+    const u = U(x, z) - uP, w = Math.abs(W(x, z) - vP); if (w < 2.7 && u > -26 && u < 37) return yP; if (w < 2.5 && u > -33) return yR + (yP - yR) * S(-33, -26, u);
+    const c = x > -17 && x < 20.7 && z > -15 && z < 19.7 ? Math.max(G, C.campoY(x, z)) : C.campoY(x, z); let y = c; if (z > 34) { const [d, h] = junto(rio, x, z); if (d < 3.6) y = h + (c - h) * S(1.8, 3.6, d); } if (z < 41) { const [d, h] = junto(via, x, z); if (d < 3.6) y = Math.max(y, h + (c - h) * S(1.8, 3.6, d)); } return Math.max(y, c, C.firmeY(x, z, c)); };
+  { const a0 = C.alto; C.alto = (x, z, y) => C.enFinca(x, z, -.3) ? a0(x, z, y) : C.sobre(x, z, y) ?? C.suelo(x, z); }
 
   // ---------- plantas a los lados de las sendas, por parcelas: solo se dibujan las cercanas ----------
   const celdas = new Map(), planta = (k, x, z, e, ey = e, t = 0xffffff, y) => { const id = Math.floor(x / 13) + ',' + Math.floor(z / 13); if (!celdas.has(id)) celdas.set(id, {}); const c = celdas.get(id); (c[k] = c[k] || []).push([x, y ?? C.suelo(x, z) - .04, z, e, ey, R() * 6.28, t]); };
@@ -22,6 +22,7 @@
     if (R() < ar) { const o = s.r + az(1, 3.4), x = d[i][0] + nx * o, z = d[i][1] + nz * o; if (!C.enMonte(x, z, .75) && !C.enFinca(x, z, -1.4) && !C.enSenda(x, z, 2.2) && lejosDe(x, z, 1.5)) { troncos.push([x, z]); C.arboles.push([x, z]); const k = tipos[R() * tipos.length | 0], e = az(.85, 1.3); planta(k, x, z, e, e * az(.95, 1.25), k === 'otono' ? 0xc09a72 : tono()); } } } };
   const NM = SE.monte.d.length; cerco(SE.monte, 6, NM, 1.15, .55, .34, ['pinoAlto', 'pinoAlto', 'encina', 'otono', 'pino']); cerco(SE.cencerros, 5, 99, 1.4, .55, .3, ['pinoAlto', 'encina', 'pino']); cerco(SE.columpio, 5, 99, 1.4, .55, .3, ['pinoAlto', 'otono']);
   cerco(SE.espanta, 5, 99, 1.6, .5, .22, ['encina', 'olivo', 'pino']); cerco(SE.pozo, 6, 99, 1.6, .5, .2, ['encina', 'olivo']); cerco(SE.bajada, 20, SE.bajada.d.length, 3.4, .9, .12, ['encina', 'pino', 'olivo', 'otono']); cerco(SE.rio, 3, 86, 3.2, .9, .1, ['encina', 'pino', 'otono']);
+  cerco(SE.pista, 8, SE.pista.d.length - 14, 2.6, .8, .13, ['pinoAlto', 'encina', 'pino', 'otono']);
   // el claro del cofre: un corro cerrado de pinos
   const CL = [-31, 18.7]; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, r = az(4.3, 5.4), x = CL[0] + Math.cos(a) * r, z = CL[1] + Math.sin(a) * r; if (C.enMonte(x, z, .5)) continue; planta(['mata', 'mataG'][i % 2], x, z, az(.9, 1.3), az(1.2, 2), tono()); if (i % 2 && lejosDe(x, z, 1.2)) { const p = [x + Math.cos(a) * .9, z + Math.sin(a) * .9]; troncos.push(p); C.arboles.push(p); planta('pinoAlto', p[0], p[1], az(1, 1.35), az(1.05, 1.4), tono()); } }
   // la maleza que cierra la senda: se atraviesa apartándola con el cuerpo
