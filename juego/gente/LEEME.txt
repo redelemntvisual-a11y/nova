@@ -1,0 +1,5 @@
+Personas del juego. Son personajes inventados; no reproducen la cara de ninguna persona real.
+
+Cuerpo base, rasgos, pelo, cejas, pestañas, ojos, pieles, vaquero y zapatos: MakeHuman (makehumancommunity.org),
+de Data Collection AB, Joel Palmius, Jonas Hauquier y la comunidad, cedidos al dominio público (CC0 1.0).
+Postura, jersey, chubasquero, capucha y barba: hechos para este juego.

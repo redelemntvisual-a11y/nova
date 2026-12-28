@@ -1,0 +1,3 @@
+Fotos de materiales, todas de dominio público (CC0 1.0):
+Poly Haven (polyhaven.com) y ambientCG (ambientcg.com). Reescaladas y reempaquetadas para el juego:
+_c = color, _n = relieve (rojo y verde) y rugosidad (azul).

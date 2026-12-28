@@ -415,9 +415,10 @@
       C.portada(true); const p = C.mirador, an = cam.aspect < 1 ? 58 : 34; if (cam.fov !== an) { cam.fov = an; cam.updateProjectionMatrix(); } cam.position.set(p[0] + Math.sin(tm * .1) * .25, p[1] + Math.sin(tm * .16) * .06, p[2]); cam.lookAt(q1); if (cam.aspect > 1) cam.rotateY(.15); const r = tm % 13; C.destello(.13 + (r < 1.1 && !sav.aj.suave ? .5 * Math.exp(-r * 4) + (r > .22 ? .35 * Math.exp((.22 - r) * 5) : 0) : 0)); }
     if (J.lin) { linI = lerp(linI || 1, 1.08 * Math.pow(lim(alcance(), .45, 7), 1.28), 1 - Math.exp(-dt * 6)); } else linI = 0; L.lin.intensity = J.vista ? 0 : linI * (J.kb ?? 1); const s = Math.sin(J.yaw), c = Math.cos(J.yaw); L.lin.position.set(cam.position.x + c * .16, cam.position.y - .22, cam.position.z - s * .16); cam.getWorldDirection(vd); L.lin.target.position.copy(cam.position).addScaledVector(vd, 5); if (J.coche && C.coche.on) { L.lin.intensity = C.momento === 'alba' ? 0 : 34; C.coche.g.localToWorld(L.lin.position.set(-1.95, .68, 0)); C.coche.g.localToWorld(L.lin.target.position.set(-8, .1, 0)); }
     if (negro.v !== negro.o) negro.v = negro.v < negro.o ? Math.min(negro.o, negro.v + dt * negro.k) : Math.max(negro.o, negro.v - dt * negro.k); $('negro').style.opacity = jugando ? negro.v : 0;
-    C.miguel.pon(cam, J, dt, tm); if (J.agach || J.coche) C.miguel.ver(false); if (jugando) C.portada(false); C.verPisos(J, !jugando || !!J.vista); luz.pinta(tm);
+    C.miguel.pon(cam, J, dt, tm); if (J.agach || J.coche) C.miguel.ver(false); if (jugando) C.portada(false); C.verPisos(J, !jugando || !!J.vista); refleja((C.momento === 'alba' ? .5 : C.momento === 'noche' ? .42 : .2) + C.des * 1.2); luz.pinta(tm);
   };
+  const refleja = Fotos.entorno(ren, C.M);
   const bucle = t => { requestAnimationFrame(bucle); const dt = Math.min(.05, (t - ant) / 1000); ant = t; cuadro(dt); };
-  $('carga').remove(); requestAnimationFrame(bucle);
+  Fotos.listas().then(() => { $('carga').remove(); requestAnimationFrame(bucle); });
   window.juego = { J, C, miedos, sav, cosas, mover: (n, dt = .05) => { for (let i = 0; i < n; i++) cuadro(dt); }, luz, foto: () => luz.pinta(tm, true), Z, conducir, agachar: v => agachar(v), get etapa() { return etapa; }, get foco() { return foco && (typeof foco.txt === 'function' ? foco.txt() : foco.txt); }, get opciones() { return !!op; }, get hoja() { return hoja; }, tec, choca, cargar: arrancar };
 }
