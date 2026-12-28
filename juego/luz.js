@@ -50,7 +50,7 @@ const Luz = (() => {
       if (conL > .5) { float mu = dot(rd, dSol), hg = .3 + .5 * pow(max(1.5 - mu * 1.12, .06), -1.5) * .36, fr = min(L, 24.), n1 = fract(n0 + .618), T = 1.;
         for (int i = 0; i < NRAY; i++) { float k = (float(i) + n1) / float(NRAY), z = fr * pow(k, 1.45), dz = fr * 1.45 * pow(k, .45) / float(NRAY); vec3 q = ro + rd * z; float v = sombraL(q); if (v < .5) continue;
           float f = fuera(q), hu = f > .5 ? exp(-max(q.y + .1, 0.) * .16) * (.35 + 1.3 * nub(q * vec3(.55, .9, .55) + vec3(t * .05, -t * .02, t * .035))) : .75 + .5 * nub(q * vec3(1.6, 2.2, 1.6) + vec3(t * .04, t * .015, -t * .03));
-          luz += sol * hg * hu * (f > .5 ? .55 : 1.25) * dz * smoothstep(.1, .9, z); } }
+          luz += sol * hg * hu * (f > .5 ? .6 : 1.75) * dz * smoothstep(.1, .9, z); } }
       // faros del coche: dos conos, cortados por el portón si está cerrado
       if (faC.x > 0.) for (int j = 0; j < 2; j++) { vec3 o = faP + normalize(cross(faD, vec3(0., 1., 0.))) * (j == 0 ? .49 : -.49); for (int i = 0; i < NRAY / 2; i++) { float k = (float(i) + n0) / float(NRAY / 2), z = min(L, 22.) * k; vec3 q = ro + rd * z - o; float x = dot(q, faD); if (x < .02 || x > faL) continue; float rr = length(q - faD * x), an = rr / (.09 + x * .3); luz += faC * exp(-an * an * 2.2) / (.25 + x * x * .32) * (.6 + .8 * nub((q + o) * 1.8 + vec3(t * .15, -t * .3, t * .1))) * min(L, 22.) / float(NRAY / 2); } }
       // resplandor que se deshilacha entre ramas y crestas: arrastra el cielo claro desde el disco
