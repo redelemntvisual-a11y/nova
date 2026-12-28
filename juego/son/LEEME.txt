@@ -6,6 +6,8 @@ resto: grabaciones CC0 (dominio público) de Kenney (kenney.nl), OpenGameArt y F
        _fastmotion/sfx y dos llamadas a la puerta CC0 de media-cut-workbench-sounds-sfx.
 Todos recortados, igualados de volumen y pasados a MP3 mono.
 
+radio1, radio2: música y voces ininteligibles de emisora mal sintonizada, generadas por código para el juego.
+
 Hechos a mano con código (sonido.js), sin grabación detrás: el fuego de la estufa, los pájaros,
 las ovejas, la vaca, las gallinas, el cencerro, el chapuzón y las brazadas, y el silbido del hombre,
 cuya tonada está compuesta para el juego.
