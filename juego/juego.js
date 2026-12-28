@@ -380,6 +380,7 @@ const apunta = (x, y, z, t = .985) => { cam.getWorldDirection(vd); return local(
   $('seguir').onclick = () => { if (jugando) { delete sav.et; guardar(); location.reload(); return; } arrancar(sav.et); };
 
   C.puertas.salon.a = C.puertas.salon.obj = 1;
+  { const p = new THREE.Vector3(), d = new THREE.Vector3(-1, -.03, 0).normalize(), F = { p, d }; C.faros = () => { if (!K.on || K.t < .4) return null; local(-1.8, .665, 0, p); F.l = 1 + C.puertas.cochera.a * 11; F.i = K.largas ? .1 : .055; return F; }; }
   const FARO = C.lampara('coche', .4, .75, 14.35, 5, 0, 0, { d: 10, c: 0xffe2a8, on: () => C.coche.on }), PLAF = C.lampara('plafon', 2.9, 1.3, 14.35, 1.5, 0, 0, { d: 3, c: 0xffe6bc, on: () => J.coche && (!C.coche.on || C.guantera.a > .1) }); C.pcOn = true;
 
   // ---------- bucle ----------
