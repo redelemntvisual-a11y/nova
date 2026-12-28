@@ -152,7 +152,7 @@ const apunta = (x, y, z, t = .985) => { cam.getWorldDirection(vd); return local(
   // ---------- cosas que se llevan encima ----------
   const NOM = { bateria: 'Batería externa', cable: 'Cable del móvil', llaves: 'Llaves del coche', recorte: 'Recorte de 1968', cencerro: 'Cencerro oxidado', sobre: 'Sobre sin abrir', copia: 'Copia de las llaves de la casa', cizalla: 'Cizalla', foto: 'Foto de la familia del pastor' };
   sav.inv = sav.inv || []; const tengo = k => sav.inv.includes(k), wp = new THREE.Vector3(); J.bat = sav.bat ?? .78;
-  const sueltos = []; const bolsa = () => { $('bolsa').textContent = sav.inv.length && !J.explora ? T('Llevas:') + ' ' + sav.inv.map(k => T(NOM[k])).join(', ').toLowerCase() + '.' : ''; Idioma.alCambiar = bolsa; }; bolsa();
+  const sueltos = []; const bolsa = () => { $('bolsa').textContent = sav.inv.length && !J.explora ? T('Llevas:') + ' ' + sav.inv.map(k => Idioma.act === 'de' ? T(NOM[k]) : T(NOM[k]).toLowerCase()).join(', ') + '.' : ''; Idioma.alCambiar = bolsa; }; bolsa();
   const coger = (k, o) => { if (!tengo(k)) sav.inv.push(k); if (o) o.visible = false; guardar(); bolsa(); Son.clic(); };
   const enchufar = () => { if (!(tengo('bateria') && tengo('cable'))) return false; J.bat = sav.bat = 1; guardar(); Son.vibrar(); pienso('Cable y batería. El móvil vuelve a la vida. Ya puedo ver lo que piso.'); return true; };
   const suelto = (k, o, txt, f, si = () => true, r = 1.7) => { o.visible = !tengo(k); o.userData.clave = k; sueltos.push(o); const c = cosa(0, 0, 0, txt, () => { coger(k, o); f(); }, () => !tengo(k) && si(), r); c.pos = p => o.getWorldPosition(p); return c; };

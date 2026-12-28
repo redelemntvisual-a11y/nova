@@ -2,6 +2,8 @@ Fotos de materiales, todas de dominio público (CC0 1.0):
 Poly Haven (polyhaven.com) y ambientCG (ambientcg.com). Reescaladas y reempaquetadas para el juego:
 _c = color, _n = relieve (rojo y verde) y rugosidad (azul).
 
+pueblo/*.webp: fachadas, piedra, puertas y empedrado del pueblo, compuestos para el juego a partir de esas mismas fotos.
+
 hojas.webp, mata.webp, arboles.webp: ramas fotografiadas de EZ-Tree (github.com/dgreenheck/ez-tree), retocadas y recompuestas para el juego. Licencia MIT:
 Copyright (c) 2024 Daniel Greenheck
 
