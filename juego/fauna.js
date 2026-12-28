@@ -43,6 +43,14 @@ float v3n( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2.
     const [nx, ny, nz, nr] = J.nariz; if (nr) (nx ? [1, -1] : [1]).forEach(s => S([nx * s, ny, nz], nr, M.nar, nx ? [1, 1, .6] : [1.15, .8, .75]));
     A.listo = true; }).catch(e => { console.info('sin animal', n, e); }); Fotos.espera(A.carga); return A; };
 
+  // Solo la cabeza de la cabra, cortada por el cuello, con la sangre metida en el pelo. Apoya la barbilla en y = 0 y mira a +z
+  const cabeza = C => { const g = new THREE.Group(); Fotos.espera(molde(C, 'cabra').then(M => { const J = M.J, p = M.G.attributes.position, co = M.G.attributes.color.clone(), ix = M.G.index.array, no = V(0, .87, .49).normalize(), pc = V(0, .845, .405), N = p.count, den = new Uint8Array(N), v = V(), I = []; let y0 = 9;
+      for (let i = 0; i < N; i++) { v.fromBufferAttribute(p, i); const h = v.clone().sub(pc).dot(no); den[i] = h > 0 && v.z > .3 ? 1 : 0; if (!den[i]) continue; if (i < N / (CAPAS + 1) && v.z > .5) y0 = Math.min(y0, v.y); const m = V(v.x, v.y, v.z).distanceTo(V(0, .885, .62)), k = Math.min(1, Math.max(0, 1 - h / .075) + Math.max(0, 1 - m / .055) * .9 + (Math.sin(v.x * 90 + v.y * 60) * Math.sin(v.z * 80) > .45 ? .35 : 0)); const L = (a, b) => Math.min(1, a * 1.25 + .012) * (1 - k) + b * k; co.setXYZ(i, L(co.getX(i), .3), L(co.getY(i), .008), L(co.getZ(i), .01)); }
+      for (let i = 0; i < ix.length; i += 3) if (den[ix[i]] && den[ix[i + 1]] && den[ix[i + 2]]) I.push(ix[i], ix[i + 1], ix[i + 2]);
+      const G = new THREE.BufferGeometry(); for (const k in M.G.attributes) if (!/^skin/.test(k)) G.setAttribute(k, k === 'color' ? co : M.G.attributes[k]); G.setIndex(I); const o = new THREE.Mesh(G, M.m); o.castShadow = o.receiveShadow = true; const w = new THREE.Group(); w.add(o); w.position.set(0, -y0, -.53); const z = new THREE.Group(); z.rotation.x = -.3; z.position.set(0, .012, -.02); z.scale.setScalar(1.32); z.add(w); g.add(z);
+      const S = (x, y, z, r, m, e = [1, 1, 1]) => { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m); b.scale.set(...e); b.position.set(x, y, z); w.add(b); return b; }, [ox, oy, oz, or] = J.ojo, vi = C.fabrica('ojoM', { color: 0xb9a878 }); if ('roughness' in vi) vi.roughness = .12; [1, -1].forEach(s => { S(ox * s, oy, oz, or * 1.06, vi); S(ox * s + s * or * .42, oy + or * .06, oz + or * .16, or * .68, M.nar, [.9, .4, 1.05]); }); const [nx, ny, nz, nr] = J.nariz; if (nr) (nx ? [1, -1] : [1]).forEach(s => S(nx * s, ny, nz, nr, M.nar, nx ? [1, 1, .6] : [1.15, .8, .75]));
+      const lz = S(.012, .872, .66, .02, C.fabrica('lengua', { color: 0x5a1f24 }), [.6, .28, 1.5]); lz.rotation.set(.5, .3, 0); }).catch(e => console.info('sin cabeza', e))); return g; };
+
   // ---------- andares ----------
   // paso, trote y galope: cuándo pisa cada pata (DD delantera derecha, DI, TD trasera, TI)
   const FASE = { paso: [.75, .25, .5, 0], trote: [0, .5, .5, 0], galope: [.1, 0, .6, .5], bip: [0, 0, 0, .5] }, PATAS = ['dD', 'dI', 'tD', 'tI'];
@@ -124,5 +132,5 @@ float v3n( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2.
     return { L, paso, acompana, asusta, cruza, coloca, habla: (n, cam, v) => { const A = L.find(a => a.n === n && a.on); if (A) { A.mudo = 0; habla(A, cam, v); } } };
   };
   const S = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  return { crea, uni, CAPAS, PELO, SER, POSE, anima, puebla };
+  return { crea, cabeza, uni, CAPAS, PELO, SER, POSE, anima, puebla };
 })();

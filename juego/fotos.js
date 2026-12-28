@@ -19,7 +19,7 @@ const Fotos = (() => {
     tronco: ['corteza', 1.3, 1.1, { alma: .4 }], tronco2: ['corteza', 1.3, 1.1, { alma: .4 }], tierra: ['tierra', 2, 1.1, { macro: 1, alma: .5 }], camino: ['tierra', 2.4, 1.2, { macro: 1, alma: .4 }], hierba: ['hierba', 3.2, 1.2, { macro: 1, alma: .45 }], empedrado: ['piedra', 1.4, 1, { solo: 1 }], tejas: ['oxido', 1.4, 1, { solo: 1 }],
   };
   // brillo que toma del entorno (reflejos): [cuánto]
-  const BRILLO = { cromo: 1.3, metal: .9, acero: 1, laton: 1, hierro: .5, llanta: 1, chapaC: 1.1, chapa: .8, loza: .55, azulejo: .5, marmol: .4, nevera: .4, blanco: .22, negro: .4, goma: .15, plas: .3, plas2: .35, mesa: .35, mesaC: .3, tarima: .22, gres: .3, vidrio: .8, bota: .5, lona: .5, tele: .6, pantalla: .6, faro: 1, piloR: .8, ambar: .8, cueroC: .3, cuero2: .3 };
+  const BRILLO = { cromo: 1.3, metal: .9, acero: 1, laton: 1, hierro: .5, llanta: 1, chapaC: 1.1, chapa: .8, loza: .55, azulejo: .5, marmol: .3, sangre: .9, agua2: 1.2, nevera: .4, blanco: .12, negro: .12, goma: .15, plas: .3, plas2: .35, mesa: .14, mesaC: .14, tarima: .15, gres: .3, vidrio: .8, bota: .25, lona: .3, tele: .6, pantalla: .6, faro: 1, piloR: .8, ambar: .8, cueroC: .2, cuero2: .15 };
   let nivel = 'alta'; try { nivel = JSON.parse(localStorage.getItem('pastor-trevejo-1')).aj.cal || 'alta'; } catch (e) { if (matchMedia('(pointer:coarse)').matches) nivel = 'movil'; }
   const lado = nivel === 'alta' ? 1024 : 512, vivas = new Map(), espera = [];
   const lin = v => (v /= 255) <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
@@ -39,7 +39,7 @@ const Fotos = (() => {
     if (!o.solo) { const v = media(m.map), q = MEDIA[f], a = o.alma || 0, c = [m.color.r * v[0], m.color.g * v[1], m.color.b * v[2]], lu = x => .2126 * x[0] + .7152 * x[1] + .0722 * x[2], z = lu(c) / lu(q); m.userData.mapa0 = m.map; m.map = textura(f, 'c', me, o.giro); m.color.setRGB(...c.map((x, i) => (x / q[i]) * (1 - a) + z * a)); }
     if (!m.isMeshStandardMaterial) return m;
     m.bumpMap = null; m.normalMap = textura(f, 'n', me, o.giro); m.normalScale.setScalar(re);
-    const mac = o.macro && nivel === 'alta'; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( roughness * ( .3 + 1.4 * texture2D( normalMap, vNormalMapUv ).b ), .05, 1. );').replace('#include <normal_fragment_maps>', NM()); if (mac) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n { float v1 = texture2D( map, vMapUv * .137 + .31 ).g / ' + MEDIA[o.solo ? 'lino' : f][1].toFixed(3) + '; diffuseColor.rgb *= mix( 1., clamp( v1, .55, 1.5 ), .45 ); }'); };
+    const mac = o.macro && nivel === 'alta'; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( roughness * ( .55 + .9 * texture2D( normalMap, vNormalMapUv ).b ), .05, 1. );').replace('#include <normal_fragment_maps>', NM()); if (mac) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n { float v1 = texture2D( map, vMapUv * .137 + .31 ).g / ' + MEDIA[o.solo ? 'lino' : f][1].toFixed(3) + '; diffuseColor.rgb *= mix( 1., clamp( v1, .55, 1.5 ), .45 ); }'); };
     m.customProgramCacheKey = () => 'foto' + (mac ? f : ''); return m;
   };
   // coordenadas en metros para lo que no las trae, y la veta a lo largo de cada pieza
