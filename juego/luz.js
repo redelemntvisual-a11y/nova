@@ -76,7 +76,7 @@ const Luz = (() => {
     void main(){ gl_FragColor = vec4(m(vec2(0.)) * .25 + (m(vec2(1.)) + m(vec2(-1.)) + m(vec2(1., -1.)) + m(vec2(-1., 1.))) * .125 + (m(vec2(2., 0.)) + m(vec2(-2., 0.)) + m(vec2(0., 2.)) + m(vec2(0., -2.))) * .0625, 1.); }`;
   const FS_SUBE = `varying vec2 u; uniform sampler2D tA; uniform vec2 px; uniform float k;
     void main(){ vec3 s = texture2D(tA, u).rgb * 4.; s += (texture2D(tA, u + vec2(px.x, 0.)).rgb + texture2D(tA, u - vec2(px.x, 0.)).rgb + texture2D(tA, u + vec2(0., px.y)).rgb + texture2D(tA, u - vec2(0., px.y)).rgb) * 2.; s += texture2D(tA, u + px).rgb + texture2D(tA, u - px).rgb + texture2D(tA, u + vec2(px.x, -px.y)).rgb + texture2D(tA, u + vec2(-px.x, px.y)).rgb; gl_FragColor = vec4(s / 16. * k, 1.); }`;
-  const FS_FIN = `varying vec2 u; uniform sampler2D tCol, tAire, tSuelo, tBri, tDepth; uniform mat4 iP; uniform vec2 pm; uniform float t, conSuelo;
+  const FS_FIN = `varying vec2 u; uniform sampler2D tCol, tAire, tSuelo, tBri, tDepth; uniform mat4 iP; uniform vec2 pm; uniform float t, conSuelo, oeste;
     float zz(vec2 q){ float d = texture2D(tDepth, q).x * 2. - 1.; return -1. / (iP[2][3] * d + iP[3][3]); }
     float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     void main(){ vec2 r = u - .5; float z = zz(u), W = 0.; vec4 a = vec4(0.); vec3 s = vec3(0.);
@@ -86,6 +86,8 @@ const Luz = (() => {
       gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
+      // etalonaje de western: luces de miel, sombras verdiazules y negros que no llegan a cerrarse. De día manda; de noche apenas asoma
+      { vec3 c = gl_FragColor.rgb; float y = dot(c, vec3(.3, .59, .11)); vec3 q = mix(vec3(y), c, 1.07); q = mix(q, q * vec3(1.13, 1.015, .8) + vec3(.022, .008, 0.), smoothstep(.22, .85, y)); q = mix(q + vec3(-.004, .012, .017), q, smoothstep(0., .42, y)); q = mix(q, q * q * (3. - 2. * q), .22); gl_FragColor.rgb = mix(c, q, oeste); }
       float g = h(gl_FragCoord.xy + fract(t * 7.13) * 913.) + h(gl_FragCoord.xy + fract(t * 3.71) * 517.) - 1.; float y = dot(gl_FragColor.rgb, vec3(.3, .59, .11));
       gl_FragColor.rgb += g * (.007 + .022 * sqrt(max(y, 0.)) * (1. - y)); }`;
 
@@ -123,7 +125,7 @@ const Luz = (() => {
       mt.aire = sh(FS_AIRE, uA, { NAO: q.ao, NVOL: q.vol }); if (q.ssr) mt.suelo = sh(FS_SUELO, uS, { NSSR: q.ssr });
       mt.foco = sh(FS_FOCO, { tA: U(null), tDepth: cUn.tDepth, iP: cUn.iP, paso: U(1) }); mt.dof = sh(FS_DOF, { tCol: U(null), tDepth: cUn.tDepth, tFoco: U(null), iP: cUn.iP, px: cUn.px, esc: U(1) }, { NDOF: q.dof });
       mt.limpia = sh(FS_LIMPIA, { tA: U(null), tDepth: cUn.tDepth, iP: cUn.iP, dir: U(V2()) }); mt.baja = sh(FS_BAJA, { tA: U(null), px: U(V2()), corte: U(0) }); mt.sube = sh(FS_SUBE, { tA: U(null), px: U(V2()), k: U(1) }, null, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true });
-      mt.fin = sh(FS_FIN, { tCol: U(null), tAire: U(null), tSuelo: U(VAC), tBri: U(null), tDepth: cUn.tDepth, iP: cUn.iP, pm: U(V2()), t: cUn.t, conSuelo: U(0) }, null, { toneMapped: true }); hazMotas(q.motas); talla(); };
+      mt.fin = sh(FS_FIN, { tCol: U(null), tAire: U(null), tSuelo: U(VAC), tBri: U(null), tDepth: cUn.tDepth, iP: cUn.iP, pm: U(V2()), t: cUn.t, conSuelo: U(0), oeste: U(.3) }, null, { toneMapped: true }); hazMotas(q.motas); talla(); };
     const pasa = (m, a) => { quad.material = m; ren.setRenderTarget(a); ren.render(esc, oc); };
     const limpiar = r => { const m = mt.limpia.uniforms; m.tA.value = r.texture; m.dir.value.set(1 / r.width, 0); pasa(mt.limpia, rt.tmp); m.tA.value = rt.tmp.texture; m.dir.value.set(0, 1 / r.height); pasa(mt.limpia, r); };
 
@@ -150,7 +152,7 @@ const Luz = (() => {
       let s = rt.col; const b = mt.baja.uniforms; rt.bri.forEach((r, i) => { b.tA.value = s.texture; b.px.value.set(1 / s.width, 1 / s.height); b.corte.value = i ? 0 : 1.1; pasa(mt.baja, r); s = r; });
       const e = mt.sube.uniforms, ac = ren.autoClear; ren.autoClear = false; for (let i = rt.bri.length - 1; i > 0; i--) { const r = rt.bri[i]; e.tA.value = r.texture; e.px.value.set(1 / r.width, 1 / r.height); e.k.value = .8; pasa(mt.sube, rt.bri[i - 1]); } ren.autoClear = ac;
       { const f = mt.foco.uniforms, d = mt.dof.uniforms, t = performance.now(); f.tA.value = rt.f1.texture; f.paso.value = Math.min(1, (t - (A.tf || 0)) * .006); A.tf = t; pasa(mt.foco, rt.f2); [rt.f1, rt.f2] = [rt.f2, rt.f1]; d.tCol.value = rt.col.texture; d.tFoco.value = rt.f1.texture; pasa(mt.dof, rt.dof); }
-      const u = mt.fin.uniforms; u.tCol.value = rt.dof.texture; u.tAire.value = rt.aire.texture; u.tBri.value = rt.bri[0].texture; u.pm.value.set(2 / W, 2 / H); u.conSuelo.value = q.ssr ? 1 : 0; if (q.ssr) u.tSuelo.value = rt.suelo.texture; pasa(mt.fin, null); };
+      const u = mt.fin.uniforms; u.tCol.value = rt.dof.texture; u.tAire.value = rt.aire.texture; u.tBri.value = rt.bri[0].texture; u.pm.value.set(2 / W, 2 / H); u.conSuelo.value = q.ssr ? 1 : 0; u.oeste.value = C.momento === 'alba' ? .85 : .28; if (q.ssr) u.tSuelo.value = rt.suelo.texture; pasa(mt.fin, null); };
     return A;
   };
   return { crear };

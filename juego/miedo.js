@@ -55,12 +55,13 @@ const Miedo = {
       relampago: { si: () => !fuera(), f: () => rayo(1) },
       cadena: { si: () => fuera() && J.y < 1, f: () => suena(-4.75, 1, -6.5, () => { Son.verja(); Son.cadena(); }) },
       aullido: { si: () => fuera(), f: () => suena(J.x + al(-30, 30), 2, J.z + 40, () => Son.aullido()) },
+      ronda: { si: () => !!J.oculto && !fuera(), f: () => { const s = Math.sin(J.yaw), c = Math.cos(J.yaw), p = [-3.4, -2.5, -1.7, -1.2]; p.forEach((d, i) => g.luego(i * .85, () => suena(J.x + s * d - c * (2 - i * .6), J.y, J.z + c * d + s * (2 - i * .6), () => { Son.paso(2.1); if (i === 2) Son.crujido(); }))); g.luego(3.9, () => suena(J.x - s * 1.1, J.y + 1.6, J.z - c * 1.1, () => Son.respira(1.5))); g.luego(4.6, () => Son.latido()); [1.3, 2.2, 3.2, 4.2, 5.2].forEach((d, i) => g.luego(7 + i * .75, () => suena(J.x - s * 1.2 + c * d, J.y, J.z - c * 1.2 - s * d, () => Son.paso(2)))); } },
       siguen: { si: () => fuera() && J.y < 1, f: () => { sig = { n: 7, d: 0 }; } }
     };
     let prox = 16, sig = null; const ultimas = [];
     const casa = dt => {
-      const et = g.etapa(); if (et < 2 || et >= 5.4 || et === 2.5 || C.momento === 'alba' || g.ocupado() || !J.lin && et === 2 || A.on) return; if ((prox -= dt) > 0) return; prox = 2;
-      const l = Object.keys(COSAS).filter(k => !ultimas.includes(k) && COSAS[k].si()); if (!l.length) return; const k = uno(l); ultimas.push(k); if (ultimas.length > 5) ultimas.shift(); api.ultima = k; COSAS[k].f(); prox = al(17, 36); if (Math.random() < .35) g.luego(1.6, () => Son.latido());
+      const et = g.etapa(); if (et < 2 || et >= 5.4 || et === 2.5 || C.momento === 'alba' || g.ocupado() || !J.lin && et === 2 && !J.oculto || A.on) return; if ((prox -= dt * (J.oculto ? 2.5 : 1)) > 0) return; prox = 2;
+      const l = Object.keys(COSAS).filter(k => !ultimas.includes(k) && COSAS[k].si()); if (!l.length) return; const k = l.includes('ronda') ? 'ronda' : uno(l); ultimas.push(k); if (ultimas.length > 5) ultimas.shift(); api.ultima = k; COSAS[k].f(); prox = al(17, 36); if (Math.random() < .35) g.luego(1.6, () => Son.latido());
     };
     // pisadas en la hierba detrás de ti: van a tu paso y dan una de más cuando te paras
     let mx = J.x, mz = J.z, quieto = 0; const seguir = dt => { if (!sig) { mx = J.x; mz = J.z; return; } if (!fuera()) { sig = null; return; } const d = Math.hypot(J.x - mx, J.z - mz); mx = J.x; mz = J.z; const paso = () => { sig.n--; suena(J.x + Math.sin(J.yaw) * 2.4, 0, J.z + Math.cos(J.yaw) * 2.4, () => { const s = Son.suelo; Son.suelo = 'hierba'; Son.paso(1.45); Son.suelo = s; }); }; if (d > .002) { quieto = 0; sig.d += d; if (sig.d > .8) { sig.d = 0; g.luego(.3, () => { if (sig) paso(); }); } } else if (sig.n < 7 && (quieto += dt) > .45) { paso(); g.luego(.5, () => suena(J.x + Math.sin(J.yaw) * 1.6, 1.5, J.z + Math.cos(J.yaw) * 1.6, () => Son.respira(1))); sig = null; } if (sig && sig.n <= 0) sig = null; };

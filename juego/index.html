@@ -3,24 +3,27 @@
 <head>
 <meta charset="utf-8">
 <title>El pastor de Trevejo</title>
-<meta name="claude:search" content="Prototipo jugable de una aventura narrativa de terror en primera persona, en español, tipo walking simulator como Firewatch, basada en el corto El pastor de Trevejo. Se recorre de noche, con la linterna del móvil y en plena tormenta, una casa de dos plantas con garaje, jardín, piscina y bosque; al fondo, el río, el puente y el pueblo con sus luces. Se examinan pistas, se eligen respuestas y un hombre acecha entre los árboles. Azul noche y naranja de amanecer.">
+<meta name="claude:search" content="Prototipo jugable de una aventura narrativa de terror en primera persona, en español, tipo walking simulator como Firewatch, basada en el corto El pastor de Trevejo. Se recorre de noche, con la linterna del móvil y en plena tormenta, una casa de dos plantas con garaje y coche, jardín, piscina y bosque; al fondo, el río, el puente y el pueblo con sus luces. Se examinan pistas, se eligen respuestas, uno se esconde, y un hombre acecha entre los árboles. Azul noche y naranja de amanecer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Courier+Prime&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="capa"></div>
 <div id="vin"></div>
 <div id="barras"><i></i><i></i></div>
 <div id="mira"></div>
 <p id="obj" aria-live="polite"></p>
 <p id="cob"></p>
+<p id="bat" hidden aria-label="Batería del móvil"><i></i><span></span></p>
 <button id="usar" type="button"></button>
 <div id="dlg" aria-live="polite"><b id="quien"></b><p id="txt"></p><div id="ops"></div></div>
 
 <div id="tactil">
   <div id="palo"><i></i></div>
   <button id="tlin" type="button" aria-label="Linterna">Luz</button>
+  <button id="tagac" type="button" aria-label="Agacharse">Bajar</button>
   <button id="tpau" type="button" aria-label="Pausa">Pausa</button>
 </div>
 
@@ -33,6 +36,7 @@
     <h1><img src="titulo.png" width="1100" height="441" alt="El pastor de Trevejo"></h1>
     <div class="bot"><button id="nuevo" type="button">Empezar</button><button id="seguir" type="button" hidden>Continuar</button></div>
     <p class="ctl" id="ctl"></p>
+    <p class="ctl" id="bolsa"></p>
     <div class="aj">
       <label for="brillo">Brillo<input id="brillo" type="range" min="0.6" max="2.4" step="0.05" value="1.2"></label>
       <label for="sens">Sensibilidad<input id="sens" type="range" min="0.3" max="2.5" step="0.05" value="1"></label>

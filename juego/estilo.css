@@ -34,6 +34,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--s);outline-offs
 #hoja p{margin:0 0 1em}#hoja h2{font:inherit;font-weight:700;margin:0 0 1em}
 #hoja p:last-child{margin:0}
 #cerrar{padding:6px 22px;background:var(--t);color:var(--n);border-radius:22px}
+#bat{position:fixed;right:24px;top:46px;margin:0;font-size:14px;color:var(--a);text-shadow:0 1px 6px #000;pointer-events:none;display:flex;align-items:center;gap:7px;opacity:.85}#bat i{width:26px;height:12px;box-sizing:border-box;border:1px solid currentColor;border-radius:3px;padding:2px;background:linear-gradient(90deg,currentColor var(--p,50%),transparent var(--p,50%)) content-box}#bat.baja{color:var(--s)}
+#capa{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .45s}
+[data-capa=manta] #capa{opacity:1;background:radial-gradient(ellipse 62% 34% at 50% 34%,transparent 0 42%,rgba(20,22,30,.86) 66%,#0b0c12 82%)}
+[data-capa=armario] #capa{opacity:1;background:repeating-linear-gradient(180deg,rgba(14,8,4,.97) 0 4.6vh,rgba(8,4,2,.9) 4.6vh 5vh,transparent 5.2vh 6.6vh),linear-gradient(90deg,#0a0503 0 12%,transparent 16% 84%,#0a0503 88%)}
+[data-capa=bajo] #capa{opacity:1;background:linear-gradient(180deg,#060504 0 30%,rgba(6,5,4,.5) 40%,transparent 52%)}
+.agua #capa{opacity:1;background:linear-gradient(180deg,rgba(40,130,150,.32),rgba(6,40,60,.62));backdrop-filter:blur(1.6px)}
 #mirilla{position:fixed;inset:0;background:radial-gradient(circle at 50% 42%,transparent 0 29vmin,rgba(0,0,0,.75) 34vmin,#000 38vmin)}
 #dlg{z-index:3}#negro{z-index:2}#papel{z-index:4}#menu{z-index:5}
 #ops button.sel{background:var(--t);color:var(--n);text-shadow:none}#ops button.sel b{color:#9a4a14}
@@ -56,7 +62,7 @@ h1{font-size:clamp(36px,6vw,60px);line-height:1.02;font-weight:600;margin:0 0 18
 #palo{position:fixed;left:26px;bottom:26px;width:120px;height:120px;border-radius:50%;background:rgba(200,230,240,.1);border:1px solid rgba(200,230,240,.3);touch-action:none}
 #palo i{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:rgba(220,240,245,.45);pointer-events:none}
 #tactil button{position:fixed;right:22px;padding:0 16px;background:rgba(3,10,20,.6);border-radius:22px;border:1px solid rgba(200,230,240,.3);font-size:15px}
-#tlin{bottom:40px}#tpau{top:52px}
+#tlin{bottom:40px}#tagac{bottom:94px}#tactil button.sel{background:var(--t);color:var(--n)}#bolsa:empty{display:none}#tpau{top:52px}
 .tac #dlg{bottom:160px}
 #carga{position:fixed;inset:auto 24px 18px auto;margin:0;font-size:15px;color:var(--a)}
 @media(max-width:700px){#menu{background:rgba(2,8,18,.8)}.aj{grid-template-columns:1fr 1fr}}

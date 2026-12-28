@@ -12,7 +12,7 @@ const Espejo = (() => {
       void main(){ vec3 c = texture2D(tE, q.xy / q.w).rgb; if (any(isnan(c))) c = vec3(0.); c = min(c, vec3(20.));
         float b = min(min(u.x, 1. - u.x), min(u.y, 1. - u.y)), m = n(u * 7.) * .6 + n(u * 31.) * .4, F = pow(1. - abs(dot(normalize(vw), vn)), 4.);
         if (esp > .5) { c *= vec3(.88, .92, .91) * k; c *= mix(.25, 1., smoothstep(0., .05 * m + .004, b)); c *= 1. - .16 * smoothstep(.62, .85, m); c += .0025 * smoothstep(.5, .9, m); gl_FragColor = vec4(c, 1.); }
-        else gl_FragColor = vec4(c * k * (fu + (1. - fu) * F) * smoothstep(0., .01, b), 1.);
+        else gl_FragColor = vec4(c * k * (fu + .3 * (1. - fu) * F) * smoothstep(0., .01, b), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`;
