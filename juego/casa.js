@@ -384,9 +384,9 @@ const Casa = (() => {
     scene.background.set(al ? 0xf0b98c : 0x050d1a); scene.fog.color.set(al ? 0xf0b98c : 0x050d1a); scene.fog.near = al ? 30 : 6; scene.fog.far = al ? 420 : 190;
     alCambiar.forEach(f => f(m)); destello(0); sombras();
   };
-  let des = 0, aire = 0; const alAire = v => { if (Math.abs(v - aire) < .002) return; aire = v; destello(des); }; // 1 = a la intemperie: noche cerrada, solo luna, faroles y relámpagos
+  let des = 0, aire = 0; const alAire = v => { if (Math.abs(v - aire) < .002) return; aire = L.fuera = v; destello(des); }; // 1 = a la intemperie: noche cerrada, solo luna, faroles y relámpagos
   const destello = k => { // k 0..1, relámpago
-    des = k; const al = momento === 'alba'; const fu = aire; L.amb.intensity = al ? 1.7 : .86 - .64 * fu + k * 1.2; L.luna.intensity = al ? 2.7 : .9 - .42 * fu + k * 8; L.pav.intensity = al ? 4 : 3.2 + k * 26; L.coc.intensity = (al ? 3 : 1.1 + k * 8) * (L.coc.userData.k ?? 1); M.paves.emissiveIntensity = al ? .8 : .35 + k; M.visillo.emissiveIntensity = al ? .22 : .5 + k * 3; if (!al) M.vaho.color.setRGB(.008 + k * .16, .016 + k * .24, .028 + k * .36);
+    des = k; const al = momento === 'alba'; const fu = aire; L.amb.intensity = al ? 1.12 + .58 * fu : .86 - .64 * fu + k * 1.2; L.luna.intensity = al ? 3.4 - .7 * fu : .9 - .42 * fu + k * 8; L.pav.intensity = al ? 4 : 3.2 + k * 26; L.coc.intensity = (al ? 3 : 1.1 + k * 8) * (L.coc.userData.k ?? 1); M.paves.emissiveIntensity = al ? .8 : .35 + k; M.visillo.emissiveIntensity = al ? .22 : .5 + k * 3; if (!al) M.vaho.color.setRGB(.008 + k * .16, .016 + k * .24, .028 + k * .36);
     if (!al) { scene.background.setRGB(.004 + k * .07, .012 + k * .14, .03 + k * .28); scene.fog.color.copy(scene.background); }
   };
 
