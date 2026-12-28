@@ -60,5 +60,5 @@ const Fotos = (() => {
     const p = new THREE.PMREMGenerator(ren), t = p.fromScene(s, .02, .1, 30).texture; p.dispose(); s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
     const l = Object.values(M).filter(m => m.isMeshStandardMaterial && m.userData.brillo); l.forEach(m => { m.envMap = t; m.needsUpdate = true; }); return k => l.forEach(m => { m.envMapIntensity = m.userData.brillo * k; });
   };
-  return { viste, pisa, entorno, listas: () => Promise.all(espera), espera: p => { espera.push(p); }, nivel };
+  return { viste, textura, pisa, entorno, listas: () => Promise.all(espera), espera: p => { espera.push(p); }, nivel };
 })();
