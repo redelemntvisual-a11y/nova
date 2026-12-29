@@ -75,3 +75,10 @@ h1{margin:0 0 clamp(16px,4vh,38px)}h1 img{display:block;width:min(100%,560px);he
 #carga{position:fixed;inset:auto 24px 18px auto;margin:0;font-size:15px;color:var(--a)}
 @media(max-width:700px){#menu{background:rgba(2,8,18,.66)}.aj{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* vida (arriba) y aguante (debajo): solo se ven cuando falta algo */
+#vid{position:fixed;left:24px;top:24px;margin:0;width:132px;display:grid;gap:5px;pointer-events:none;opacity:.9}#vid[hidden]{display:none}#vid i{height:7px;border-radius:4px;background:linear-gradient(90deg,var(--k) var(--p),rgba(6,12,18,.55) var(--p));box-shadow:0 0 0 1px rgba(230,240,245,.28)}#vid i:first-child{--k:#c8584a;--p:var(--v,100%)}#vid i:last-child{--k:#c9b26a;--p:var(--g,100%);width:78%}#vid.mal i:first-child{animation:lat 1s infinite}@keyframes lat{50%{opacity:.45}}
+#herida{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(110,14,8,.55))}
+#tactil #tsalta{bottom:62px;right:calc(118px + env(safe-area-inset-right,0px));min-height:58px;padding:0 20px;border-radius:29px}.coche #tactil #tsalta,.barca #tactil #tsalta{display:none}#tactil #tcam{display:none;bottom:148px}.coche #tactil #tcam{display:block}
+/* catalejo: el círculo de la lente */
+.catal #capa{opacity:1;background:radial-gradient(circle at center,transparent 0 43vmin,rgba(0,0,0,.55) 45vmin,#000 47vmin)}

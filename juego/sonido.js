@@ -119,6 +119,7 @@ const Son = {
   },
   subida(s = 2) { this.hueco(.35, s, 3); this.toca('subida', { v: .75, t: 2 / s, r: 0, eco: .4 }); },
   // ---------- casa y personaje ----------
+  trago() { this.toca('blando', { v: .22, t: 1.7, lp: 900 }); }, muerde(k) { if (k === 'manzana' || k === 'pan') this.toca('rama*2', { v: k === 'pan' ? .12 : .2, t: k === 'pan' ? 1.3 : 1.9, lp: 5200 }); this.toca('blando', { v: .16, t: 1.5, lp: 1300, ret: .1 }); },
   suelo: 'madera',
   paso(k = 1) { // k > 1.5: las botas del hombre
     if (k > 1.5) { this.toca('p_bota*6', { v: .42 * k, t: .72, r: .06, eco: .5 }); this.toca('blando', { v: .16 * k, t: .7, lp: 400 }); return; }

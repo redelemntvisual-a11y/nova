@@ -60,7 +60,7 @@
 
   // ---------- valla, portón con candado ----------
   const X0 = -9.25, X1 = 20.25, Z0 = -6.5, Z1 = 19.25; C.enFinca = (x, z, m = .35) => x > X0 + m && x < X1 - m && z > Z0 + m && z < Z1 - m; C.porton = { a: 0, obj: 0, g: [], col: null }; C.pasoMonte = () => false;
-  C.limite = (x, z) => !C.enFinca(x, z) && C.via(x, z).e >= 0;
+  C.limite = (x, z) => !C.enFinca(x, z) && C.via(x, z).e >= 0; // campo.js lo cambia por campo abierto
   en('x', () => {
     const poste = (x, z) => cil(x, .5, z, .05, .06, 1.35, M.tronco, undefined, 7), tramo = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 2.4); for (let i = 0; i <= n; i++) poste(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); [.25, .6, .95].forEach(y => barra([a[0], y, a[1]], [b[0], y, b[1]], .009, M.metal, undefined, 4)); [.42, .8].forEach(y => barra([a[0], y, a[1]], [b[0], y, b[1]], .035, M.tronco, undefined, 6)); };
     tramo([X0, Z0], [X0, -4.7]); tramo([X0, -2.3], [X0, Z1]); tramo([X0, Z1], [X1, Z1]);

@@ -284,7 +284,9 @@ const Casa = (() => {
     const hs = [hoja(-1), hoja(1)]; corre('salon', hs.map(h => a => { h.g.position.x = h.x + h.s * a * .76; }), { hojas: hs, c: col(4.7, 6.2, 0, 2.15, 1.86, 1.94), x: 5.45, y: 1.05, z: 1.92, dentro: (x, z) => x > 4.45 && x < 6.45 && Math.abs(z - 1.9) < .32 });
     // portón del garaje
     const P = [M.puertaG], pan = []; for (let i = 0; i < 4; i++) { const g = din(grupo(-.02, i * .575, 14.35)); dec(-.025, .025, .004, .571, -1.5, 1.5, P[0], g); [-.98, 0, .98].forEach(z => dec(.026, .032, .1, .47, z - .42, z + .42, P[0], g)); pan.push(g); }
-    corre('cochera', [a => pan.forEach((g, i) => { const y = i * .575 + a * 2.3, over = Math.max(0, y + .575 - 2.42); if (over > 0) { g.position.set(.06 + over, 2.42, 14.35); g.rotation.z = -Math.PI / 2 * Math.min(1, over / .4); } else { g.position.set(-.02, y, 14.35); g.rotation.z = 0; } })], { c: col(-.06, .04, 0, 2.3, 12.85, 15.85), x: 0, y: 1.1, z: 14.35, dentro: (x, z) => z > 12.6 && z < 16.1 && Math.abs(x) < .35 });
+    // cada lama sigue el riel: sube recta, dobla en un codo y se queda tumbada bajo el techo
+    const riel = s => { const R = .3, Y = 2.12, L = R * Math.PI / 2; if (s < Y) return [-.02, s]; if (s < Y + L) { const a = (s - Y) / R; return [-.02 + R * (1 - Math.cos(a)), Y + R * Math.sin(a)]; } return [-.02 + R + s - Y - L, Y + R]; };
+    corre('cochera', [a => pan.forEach((g, i) => { const s = i * .575 + a * 2.3, p = riel(s), q = riel(s + .575); g.position.set(p[0], p[1], 14.35); g.rotation.z = -Math.atan2(q[0] - p[0], q[1] - p[1]); })], { c: col(-.06, .04, 0, 2.3, 12.85, 15.85), x: 0, y: 1.1, z: 14.35, dentro: (x, z) => z > 12.6 && z < 16.1 && Math.abs(x) < .35 });
     [[12.78, 12.85, 0, 2.37], [15.85, 15.92, 0, 2.37]].forEach(q => dec(-.08, .08, q[2], q[3], q[0], q[1], M.puertaG)); dec(-.08, .08, 2.3, 2.37, 12.85, 15.85, M.puertaG);
     [[5.73, 5.8], [7.2, 7.27]].forEach(q => dec(3.92, 4.08, 0, 2.27, q[0], q[1], M.madera)); dec(3.92, 4.08, 2.2, 2.27, 5.8, 7.2, M.madera);
   });
