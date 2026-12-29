@@ -1,0 +1,57 @@
+// El juego: entrada, cámara, cosas que se usan, diálogos, menú y partida guardada.
+(async () => {
+  const $ = i => document.getElementById(i), t = s => Idioma.t(s), tac = matchMedia('(pointer:coarse)').matches; if (tac) document.body.classList.add('tac');
+  const prueba = new URLSearchParams(location.search).has('prueba'); // con ?prueba el reloj no corre solo: lo mueven los scripts
+  let sav = {}; try { sav = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { /* partida ilegible: se empieza de cero */ } sav.aj = { vol: .8, sens: 1, ...sav.aj };
+  const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(sav)); } catch (e) { /* navegación privada */ } };
+  const M = Mundo, ren = new THREE.WebGLRenderer({ canvas: $('c'), antialias: Fotos.nivel !== 'baja', powerPreference: 'high-performance' }), cam = new THREE.PerspectiveCamera(68, 1, .06, 900); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.shadowMap.enabled = Fotos.nivel !== 'baja'; ren.shadowMap.type = THREE.PCFSoftShadowMap; M.scene.add(cam);
+  let escala = Math.min(devicePixelRatio, Fotos.nivel === 'alta' ? 1.75 : 1.25); const mide = () => { ren.setPixelRatio(escala); ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 78 : 68; cam.updateProjectionMatrix(); }; addEventListener('resize', mide); mide();
+  const J = { x: 0, z: 13, y: 0, yaw: 0, pit: 0, libre: false }; J.y = M.alto(J.x, J.z);
+
+  // ---------- teclado, ratón y dedos ----------
+  const tec = {}, palo = [0, 0]; let jugando = false, tope = 0; addEventListener('keydown', e => { if (!jugando) return; if (/^(Space|Arrow)/.test(e.code)) e.preventDefault(); if (e.repeat) return; tec[e.code] = 1; if (e.code === 'Space') pies.saltar(); if (e.code === 'KeyE') usa(); const n = /^Digit([1-9])$/.exec(e.code), b = n && $('ops').children[n[1] - 1]; if (b) b.click(); });
+  addEventListener('keyup', e => { tec[e.code] = 0; }); addEventListener('blur', () => { for (const k in tec) tec[k] = 0; });
+  const mira = (dx, dy, k) => { J.yaw -= dx * k * sav.aj.sens; J.pit = Math.max(-1.45, Math.min(1.45, J.pit - dy * k * sav.aj.sens)); };
+  addEventListener('mousemove', e => { if (document.pointerLockElement) mira(e.movementX, e.movementY, .0021); }); const fija = () => { if (!tac && !prueba) { const p = $('c').requestPointerLock(); if (p && p.catch) p.catch(() => {}); } }; $('c').addEventListener('click', () => { if (jugando && !tac) { if (document.pointerLockElement) usa(); else fija(); } }); document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && jugando && $('papel').hidden && !$('ops').children.length && !tac) menu(true); });
+  { let id = null, x = 0, y = 0; const c = $('c'); c.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || id !== null) return; id = e.pointerId; x = e.clientX; y = e.clientY; c.setPointerCapture(id); }); c.addEventListener('pointermove', e => { if (e.pointerId !== id) return; if (jugando) mira(e.clientX - x, e.clientY - y, .0052); x = e.clientX; y = e.clientY; }); const f = e => { if (e.pointerId === id) id = null; }; c.addEventListener('pointerup', f); c.addEventListener('pointercancel', f); }
+  { const p = $('palo'), b = p.firstElementChild; let id = null; const m = e => { const r = p.getBoundingClientRect(); let x = (e.clientX - r.x - r.width / 2) / (r.width / 2), y = (e.clientY - r.y - r.height / 2) / (r.height / 2); const l = Math.max(1, Math.hypot(x, y)); x /= l; y /= l; palo[0] = x; palo[1] = y; b.style.transform = `translate(${x * 40}px,${y * 40}px)`; }; p.addEventListener('pointerdown', e => { id = e.pointerId; p.setPointerCapture(id); m(e); }); p.addEventListener('pointermove', e => { if (e.pointerId === id) m(e); }); const f = e => { if (e.pointerId !== id) return; id = null; palo[0] = palo[1] = 0; b.style.transform = ''; }; p.addEventListener('pointerup', f); p.addEventListener('pointercancel', f); }
+  $('tsalta').addEventListener('pointerdown', () => pies.saltar()); $('tpausa').onclick = () => menu(true); $('usar').onclick = () => usa();
+
+  const pies = Jugador.crear({ J, M, entrada: () => { const f = (tec.KeyW || tec.ArrowUp ? 1 : 0) - (tec.KeyS || tec.ArrowDown ? 1 : 0) - palo[1], s = (tec.KeyD || tec.ArrowRight ? 1 : 0) - (tec.KeyA || tec.ArrowLeft ? 1 : 0) + palo[0]; return { f, s, corre: tec.ShiftLeft || tec.ShiftRight || tope > 1 }; }, // en el móvil se corre dejando la palanca a tope
+    alPaso: (v, agua) => Son.toca(!agua && M.enCabana(J.x, J.z) ? 'p_madera*5' : 'p_hierba*5', { v: v * .6, t: agua ? .7 : 1 }), alCaer: v => { Son.toca('p_hierba*5', { v: Math.min(1.5, v * .25), t: .8 }); } });
+
+  // ---------- textos, papeles y preguntas ----------
+  let reloj = 0; const esperas = [], espera = s => new Promise(r => esperas.push([reloj + s, r])); // tiempo del juego, no del ordenador: la pausa lo para
+  let turno = 0; const dice = async (quien, txt, s = 1.2 + txt.length * .055) => { const n = ++turno; $('quien').textContent = quien ? t(quien) : ''; $('txt').textContent = t(txt); $('dlg').classList.add('on'); await espera(s); if (n === turno) $('dlg').classList.remove('on'); };
+  const aviso = async (txt, s = 5) => { $('obj').textContent = t(txt); $('obj').classList.add('on'); await espera(s); $('obj').classList.remove('on'); };
+  const pregunta = (quien, txt, ops) => new Promise(r => { turno++; J.libre = false; if (document.pointerLockElement) document.exitPointerLock(); $('quien').textContent = t(quien); $('txt').textContent = t(txt); $('dlg').classList.add('on'); ops.forEach((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(o); b.onclick = () => { $('ops').replaceChildren(); $('dlg').classList.remove('on'); J.libre = true; fija(); r(i); }; $('ops').append(b); }); });
+  const lee = txt => new Promise(r => { J.libre = false; Son.toca('papel1'); $('hoja').textContent = t(txt); $('papel').hidden = false; if (document.pointerLockElement) document.exitPointerLock(); $('cerrar').onclick = () => { $('papel').hidden = true; J.libre = true; fija(); r(); }; $('cerrar').focus(); });
+
+  // ---------- cosas que se usan ----------
+  // cosa(posición, texto o función que da el texto, qué hace, cuándo se puede)
+  const cosas = [], cosa = (p, txt, f, si = () => true, r = 1.9) => { const c = { p, txt, f, si, r }; cosas.push(c); return c; }; let foco = null; const ojo = new THREE.Vector3(), dir = new THREE.Vector3(), aux = new THREE.Vector3();
+  const busca = () => { foco = null; if (!J.libre) return; let m = .86; for (const c of cosas) { if (!c.si()) continue; aux.copy(c.p).sub(ojo); const d = aux.length(); if (d > c.r) continue; const k = aux.normalize().dot(dir) + (1 - d / c.r) * .04; if (k > m) { m = k; foco = c; } } }, usa = () => { if (foco && J.libre) foco.f(foco); };
+
+  // ---------- EJEMPLO DE HISTORIA: bórralo y escribe la tuya ----------
+  sav.el = sav.el || {};
+  cosa(M.puerta.pos, () => M.puerta.abierta ? 'Cerrar la puerta' : 'Abrir la puerta', () => { M.puerta.abierta = !M.puerta.abierta; Son.toca(M.puerta.abierta ? 'abre1' : 'cierra1'); });
+  cosa(M.carta.position, 'Leer la carta', async () => { await lee('Si has llegado hasta aquí, ya sabes que no me fui por voluntad propia.\n\nMira el lago al caer la tarde.'); sav.el.carta = 1; guarda(); const q = await pregunta('Tú', '¿Qué hago con esto?', ['Guardarla', 'Dejarla donde estaba']); sav.el.guarda = q; guarda(); await dice('Tú', q ? 'Mejor que siga aquí.' : 'Es su letra. Seguro.'); aviso('Baja al lago'); });
+
+  // ---------- menú ----------
+  const menu = si => { $('menu').hidden = !si; jugando = !si; document.body.classList.toggle('jug', !si); $('aguante').hidden = true; for (const k in tec) tec[k] = 0; if (si) { if (document.pointerLockElement) document.exitPointerLock(); if (sav.pos) { sav.pos = [J.x, J.y, J.z, J.yaw]; guarda(); } } $('seguir').hidden = !sav.pos; Son.callar(si); };
+  const entra = nueva => { Son.iniciar(); Son.vol(+sav.aj.vol); if (nueva) { sav = { aj: sav.aj, el: {}, h: sav.h }; Object.assign(J, { x: 0, z: 13, yaw: 0, pit: 0 }); J.y = M.alto(0, 13); } else if (sav.pos) [J.x, J.y, J.z, J.yaw] = sav.pos; sav.pos = [J.x, J.y, J.z, J.yaw]; guarda(); pies.quieto(); J.libre = $('papel').hidden && !$('ops').children.length; menu(false); fija(); if (nueva) aviso('Hay luz en la cabaña'); };
+  $('nuevo').onclick = () => entra(true); $('seguir').onclick = () => entra(false); document.querySelectorAll('[data-h]').forEach(b => { b.onclick = () => { sav.h = b.dataset.h; M.hora(sav.h); guarda(); }; }); M.hora(sav.h || 'tarde');
+  $('cal').value = Fotos.nivel; $('cal').onchange = () => { sav.aj.cal = $('cal').value; guarda(); location.reload(); }; for (const k of ['vol', 'sens']) { $(k).value = sav.aj[k]; $(k).oninput = () => { sav.aj[k] = +$(k).value; guarda(); if (k === 'vol') Son.vol(sav.aj.vol); }; } Idioma.crear($('idioma'), sav.aj.idi, k => { sav.aj.idi = k; guarda(); });
+
+  // ---------- un instante de juego ----------
+  const mover = dt => { if (jugando) reloj += dt; for (let i = esperas.length; i--;) if (esperas[i][0] <= reloj) esperas.splice(i, 1)[0][1](); tope = tac && Math.hypot(...palo) > .97 && -palo[1] > .5 ? tope + dt : 0; if (jugando) { pies.mover(dt); pies.vertical(dt); $('aguante').hidden = J.aguante > .98; $('aguante').firstElementChild.style.width = J.aguante * 100 + '%'; }
+    const cab = Math.abs(Math.sin(J.fase)) * .035 * J.bob; ojo.set(J.x, J.y + 1.62 + cab - pies.dip, J.z); if (J.nada) ojo.y += Math.sin(reloj * 1.6) * .03; if (!jugando && !sav.pos) { ojo.set(-9, M.campo(-9, 10) + 1.7, 13); cam.position.copy(ojo); cam.rotation.set(.04, Math.atan2(-19, 21), 0, 'YXZ'); } else { cam.position.copy(ojo); cam.rotation.set(J.pit, J.yaw, Math.sin(J.fase) * .003 * J.bob, 'YXZ'); } cam.getWorldDirection(dir); M.paso(dt, cam.position.x, J.y, cam.position.z);
+    if (jugando) { const a = foco; busca(); if (foco) { const s = t(typeof foco.txt === 'function' ? foco.txt() : foco.txt); if ($('usar').textContent !== s) $('usar').textContent = s; } if (a !== foco) $('usar').classList.toggle('on', !!foco); const l = Math.max(0, 1 - Math.hypot(J.x + 34, J.z - 12) / 45); Son.lazo('agua', l * .5); Son.lazo('viento', M.enCabana(J.x, J.z) ? .06 : .16); if (M.h === 'noche' && Math.random() < dt / 25) Son.toca('buho1', { v: .3 }); } else $('usar').classList.remove('on'); };
+  const pinta = () => { ren.toneMappingExposure = M.exp; ren.render(M.scene, cam); };
+  window.juego = { J, M, cosas, pies, ren, cam, sav: () => sav, tec, mover: (s, dt = .05) => { for (let i = 0; i < s / dt; i++) mover(dt); }, pinta, usa, foco: () => foco && (typeof foco.txt === 'function' ? foco.txt() : foco.txt), entra };
+
+  // ---------- arranque y bucle ----------
+  Son.cargar(); await Promise.race([Fotos.listas(), new Promise(r => setTimeout(r, 15000))]); mover(.01); pinta(); $('carga').remove(); menu(true);
+  // si va lento, baja la resolución antes que cualquier otra cosa: es lo que menos se nota
+  let ant = performance.now(), media = 16, cuenta = 0; const bucle = a => { requestAnimationFrame(bucle); const dt = Math.min(.1, (a - ant) / 1000); media += ((a - ant) - media) * .03; ant = a; if (document.hidden) return; for (let r = dt; r > 0; r -= .05) mover(Math.min(.05, r)); pinta(); if (++cuenta > 120 && media > 24 && escala > .7) { escala = Math.max(.7, escala * .85); mide(); cuenta = 0; } }; if (!prueba) requestAnimationFrame(bucle);
+})();

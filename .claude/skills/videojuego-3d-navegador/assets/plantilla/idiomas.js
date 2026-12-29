@@ -1,0 +1,15 @@
+// Idiomas. La lengua del juego es el español: cada frase es su propia clave y los demás idiomas son un diccionario que se
+// baja solo si hace falta. Lo que falte sale en español. Una clave con {} vale para frases con un trozo que cambia.
+const Idioma = (() => {
+  const NOM = { es: 'Español', en: 'English' } /* añade aquí fr, pt, it… cuando exista su idiomas/xx.json */, nodos = new Map(), I = { act: 'es', alCambiar: null }; let D = {}, PA = [];
+  const t = s => { if (typeof s !== 'string' || !s || I.act === 'es') return s; const d = D[s]; if (d !== undefined) return d; for (const [re, f] of PA) { const m = re.exec(s); if (m) { let i = 1; return f.replace(/\{\}/g, () => t(m[i++])); } } return s; };
+  const escribe = (e, o) => { if (o.html) e.innerHTML = t(o.s); else e.textContent = t(o.s); };
+  // pone un texto y recuerda el original, para repintarlo si se cambia de idioma con el menú abierto
+  I.pon = (e, s, html) => { const o = { s, html }; nodos.set(e, o); escribe(e, o); };
+  const recoge = () => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) l.push(w.currentNode); for (const n of l) { const s = n.nodeValue.trim(); if (!s || nodos.has(n.parentNode) || /SCRIPT|STYLE/.test(n.parentNode.nodeName) || n.parentNode.closest('#idioma')) continue; const p = n.parentNode; if (p.childNodes.length === 1) nodos.set(p, { s }); else nodos.set(n, { s }); } document.querySelectorAll('[aria-label]').forEach(e => { e.dataset.voz = e.getAttribute('aria-label'); }); };
+  const pinta = () => { document.documentElement.lang = I.act; nodos.forEach((o, e) => { if (!e.isConnected) nodos.delete(e); else if (e.nodeType === 3) e.nodeValue = t(o.s); else escribe(e, o); }); document.querySelectorAll('[data-voz]').forEach(e => e.setAttribute('aria-label', t(e.dataset.voz))); if (I.alCambiar) I.alCambiar(); };
+  const cambia = async k => { if (!NOM[k]) k = 'es'; if (k !== 'es') { try { const r = await fetch('idiomas/' + k + '.json'); if (!r.ok) throw new Error(r.status); D = await r.json(); } catch (e) { console.info('sin idioma', k, e); k = 'es'; } } PA = k === 'es' ? [] : Object.keys(D).filter(c => c.includes('{}')).sort((a, b) => b.length - a.length).map(c => [new RegExp('^' + c.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]+?)') + '$'), D[c]]); I.act = k; pinta(); return k; };
+  I.t = t; I.cambia = cambia; I.lista = Object.keys(NOM);
+  I.crear = (sel, pref, guarda) => { recoge(); for (const k in NOM) { const o = document.createElement('option'); o.value = k; o.textContent = NOM[k]; o.lang = k; sel.append(o); } const auto = (navigator.languages || [navigator.language || 'es']).map(l => l.slice(0, 2).toLowerCase()).find(l => NOM[l] || /^(ca|gl|eu)$/.test(l)) || 'en', ini = pref || (NOM[auto] ? auto : 'es'); sel.value = ini; if (ini !== 'es') I.lista0 = cambia(ini).then(k => { sel.value = k; }); sel.onchange = () => cambia(sel.value).then(k => { sel.value = k; guarda(k); }); };
+  return I;
+})();

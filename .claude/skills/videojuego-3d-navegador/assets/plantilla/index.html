@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Título del juego</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="mira"></div>
+<p id="obj" aria-live="polite"></p>
+<button id="usar" type="button"></button>
+<div id="dlg" aria-live="polite"><b id="quien"></b><p id="txt"></p><div id="ops"></div></div>
+<p id="aguante" hidden role="img" aria-label="Aguante"><i></i></p>
+<div id="tactil">
+  <div id="palo"><i></i></div>
+  <button id="tsalta" type="button">Saltar</button>
+  <button id="tpausa" type="button">Pausa</button>
+</div>
+<div id="papel" hidden><div id="hoja"></div><button id="cerrar" type="button">Cerrar</button></div>
+<main id="menu">
+  <h1>Título del juego</h1>
+  <button id="seguir" type="button" hidden>Continuar</button>
+  <button id="nuevo" type="button">Empezar</button>
+  <div id="horas" role="group" aria-label="Hora">
+    <button type="button" data-h="amanecer">Amanecer</button><button type="button" data-h="dia">Día</button><button type="button" data-h="tarde">Atardecer</button><button type="button" data-h="noche">Noche</button>
+  </div>
+  <div id="ajustes">
+    <label>Gráficos <select id="cal"><option value="alta">Altos</option><option value="movil">Medios</option><option value="baja">Sencillos</option></select></label>
+    <label>Volumen <input id="vol" type="range" min="0" max="1" step=".05"></label>
+    <label>Sensibilidad <input id="sens" type="range" min=".4" max="2" step=".1"></label>
+    <label>Idioma <select id="idioma"></select></label>
+  </div>
+  <p id="ayuda">WASD para andar · Mayús para correr · Espacio para saltar · E para usar</p>
+</main>
+<p id="carga">Cargando…</p>
+<script>window.CLAVE = 'mi-juego-1'; // nombre de la partida guardada: cámbialo en cada juego</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="idiomas.js"></script>
+<script src="fotos.js"></script>
+<script src="flora.js"></script>
+<script src="sonido.js"></script>
+<script src="mundo.js"></script>
+<script src="jugador.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
