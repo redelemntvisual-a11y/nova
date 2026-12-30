@@ -27,13 +27,13 @@
      void main(){ vec2 q = u, c = (u - .5) * vec2(asp, 1.); float r = length(c);
       if(agua > .001) q += vec2(sin(u.y * 22. + t * 2.1), cos(u.x * 18. + t * 1.7)) * .006 * agua;
       float mg = 0., bg = 0.; if(mojada > .01){ vec2 pg = u * vec2(asp, 1.); vec3 g1 = gotas(pg, 7., 0.), g2 = gotas(pg + 3.7, 15., 0.), g3 = gotas(pg + 1.3, 5., .28); vec2 n = g1.xy * g1.z + g2.xy * g2.z * .6 + g3.xy * g3.z; mg = clamp(g1.z + g2.z + g3.z, 0., 1.) * mojada; q -= n * .055 * mojada; bg = dot(n, vec2(-.3, .6)) * mg; }
-      float bl = 0.; if(lente > .001){ q = .5 + (u - .5) * (1. - .12 * lente * smoothstep(.42, .1, r)); bl = smoothstep(.435, .455, r) * lente; }
+      float bl = 0., an_ = 0.; if(lente > .001){ float R_ = mix(1.35, .445, smoothstep(0., .85, lente)); q = .5 + (u - .5) * (1. - lente * (.17 - .95 * r * r)); bl = smoothstep(R_ - .006, R_ + .008, r); an_ = smoothstep(R_ - .004, R_ + .002, r) * (1. - smoothstep(R_ + .03, R_ + .036, r)); }
       vec2 ab = (q - .5) * dot(q - .5, q - .5) * (.004 + .02 * lente + .03 * golpe); vec3 x = borde(q); if(lente + golpe > .01) x = vec3(texture2D(a, q + ab).r, x.g, texture2D(a, q - ab).b);
       vec3 bb = texture2D(b, q).rgb; x += bb * bloom * (1. + sueno) + texture2D(g, q).rgb + texture2D(z, q).rgb * ana; x *= 1. + bg * .4; x = mix(x, bb * .9 + x * .35, sueno * .6);
       x *= expo * 1.12; x = aces(x); x *= tinte; float l = dot(x, vec3(.2126, .7152, .0722)); x = mix(vec3(l), x, sat - frio * .35);
       // sombras hacia el frío y luces hacia el cálido, como en revelado de cine
       x += (1. - smoothstep(0., .38, l)) * vec3(-.009, .003, .018) + smoothstep(.45, 1., l) * vec3(.016, .005, -.014); x = mix(x, x * x * (3. - 2. * x), .08); x = mix(x, x * vec3(.8, .95, 1.12), frio);
-      x *= 1. - smoothstep(.42, 1.12, r) * .48; x = mix(x, x * vec3(.9, .22, .14), golpe * smoothstep(.1, .8, r)); x *= 1. - bl; x += lente * (1. - bl) * smoothstep(.40, .435, r) * vec3(.02, .015, .008);
+      x *= 1. - smoothstep(.42, 1.12, r) * .48; x = mix(x, x * vec3(.9, .22, .14), golpe * smoothstep(.1, .8, r)); x *= 1. - lente * .5 * smoothstep(.3, .45, r); x *= 1. - bl; x += lente * (1. - bl) * smoothstep(.40, .435, r) * vec3(.02, .015, .008); if(an_ > 0.){ float g_ = atan(c.y, c.x), z_ = clamp((r - .445) / .034, 0., 1.); float lu_ = pow(max(0., cos(g_ - 2.2)), 6.) + .5 * pow(max(0., cos(g_ + .7)), 10.) + .16; x = mix(x, vec3(.62, .4, .14) * lu_ * (.35 + .9 * sin(z_ * 3.14)) * (.8 + .2 * h(vec2(floor(g_ * 60.), floor(z_ * 5.)))), an_); }
       x = mix(fcol, x, fund); x = pow(max(x, 0.), vec3(1. / 2.2)); x += (h(u * 731. + fract(t) * 17.) - .5) * grano; gl_FragColor = vec4(x, 1.); }`,
       { px: px(), a: t(), b: t(), g: t(), z: t(), ana: { value: 0 }, mojada: { value: 0 }, t: D.U.t, bloom: { value: .5 }, expo: { value: 1 }, sat: { value: 1 }, fund: { value: 1 }, golpe: { value: 0 }, agua: { value: 0 }, lente: { value: 0 }, sueno: { value: 0 }, frio: { value: 0 }, asp: { value: 1 }, grano: { value: .028 }, tinte: { value: D.col(0xffffff) }, fcol: { value: I.color } });
     const pasa = (m, dst) => { q.material = m; ren.setRenderTarget(dst); ren.render(esc, cam); };

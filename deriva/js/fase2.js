@@ -39,9 +39,9 @@
           if ((a.t -= dt) < 0 && d > 14) { a.est = 'huye'; a.t = 3; }
         } else if (a.est === 'huye') { v.set(g.pos.x - J.x, 0, g.pos.z - J.z).normalize(); g.pose = 'guardia'; g.mira = null; a.arb = null; g.ve(g.pos.x + v.x * 9, g.pos.z + v.z * 9, 4.4, dt, W); if ((a.t -= dt) < 0 || d > 40) { a.est = 'lejos'; a.t = 5 + Math.random() * 8; g.g.visible = false; } }
         g.pos.y = D.hacia(g.pos.y, y(g.pos.x, g.pos.z), 10, dt); }
-      this.cerca = cer; A.calla(cer < 15 && !luz); D.imagenFinal.frio = D.hacia(D.imagenFinal.frio, cer < 16 ? .25 : 0, 1.2, dt); if (cer < 9 && (this.lat = (this.lat || 0) - dt) < 0) { this.lat = 1.1; A.latido(D.lim(1.3 - cer / 9)); }
+      this.cerca = cer; A.silencio(cer < 15 && !luz); D.imagenFinal.frio = D.hacia(D.imagenFinal.frio, cer < 16 ? .25 : 0, 1.2, dt); if (cer < 9 && (this.lat = (this.lat || 0) - dt) < 0) { this.lat = 1.1; A.latido(D.lim(1.3 - cer / 9)); }
     }
-    fuera() { A.calla(false); this.on = false; } quita() { this.L.forEach(g => { g.g.visible = false; }); D.imagenFinal.frio = 0; }
+    fuera() { A.silencio(false); this.on = false; } quita() { this.L.forEach(g => { g.g.visible = false; }); D.imagenFinal.frio = 0; }
   };
   // Elena camina a tu lado: va delante por la senda y espera si te quedas atrás
   D.Sigue = class { constructor(W, g, pts, vel = 2.6) { Object.assign(this, { W, g, pts, vel, i: 0, fin: false }); }
@@ -55,7 +55,6 @@
     // ---- leña ----
     D.objetivo('Recoge leña por la playa, hacia poniente: cuatro brazadas'); o.lena.forEach((l, i) => { l.visible = true; const c = D.cosa(W, { p: D.v3(l.position.x, l.position.y + .2, l.position.z), t: 'Recoger leña', r: 2.6, an: .72, f: () => { l.visible = false; C.lena++; A.coge(); D.quitaCosa(c); UI.nota(`<b>Leña</b>${C.lena} ${C.lena === 1 ? 'brazada' : 'brazadas'}`, 2.4); } }); });
     // también sale leña de los troncos con el hacha
-    O.alGolpe = n => { if (n !== 'hacha' || D.mundo !== W) return; const x = J.x - Math.sin(J.yaw) * 1.1, z = J.z - Math.cos(J.yaw) * 1.1; if (W.tronco(x, z, .35) && D.costa(x, z) > 5 && !cerca('cueva', 9)) { A.hacha(); J.temblor = .25; C.tajos = (C.tajos || 0) + 1; if (C.tajos % 4 === 0) { C.lena++; UI.nota(`<b>Leña</b>${C.lena} ${C.lena === 1 ? 'brazada' : 'brazadas'}`, 2.4); } } };
     D.cielo.pon('tarde', 60); await D.hasta(() => C.lena >= 4); await P('Con esto aguanto una noche. Una.');
     D.objetivo('Lleva la leña a la cueva, donde la playa se vuelve roca'); await D.hasta(() => cerca('cueva', 8.5)); D.cielo.pon('crepusculo', 25); A.ambiente({ orilla: .3, cueva: .3, viento: .1, grillos: .3 }); await P('Hollín viejo en el techo. No soy el primero.'); D.objetivo('Enciende la hoguera');
     let enc = false; const f = o.fCueva, ec = D.cosa(W, { p: f.sitio.clone().add(D.v3(0, .4, 0)), t: 'Encender la hoguera (mantener)', man: 1.6, r: 2.6, f: () => { enc = true; D.quitaCosa(ec); } }); await D.hasta(() => enc); C.lena -= 4; C.lena = Math.max(0, C.lena); f.on = 1; A.llama(); C.fuego = 1; await D.dormir(1.5); await P('Hola, vieja amiga.'); D.anota('fuego');
@@ -77,7 +76,7 @@
   C.golpe = golpe;
   const noche = async (W, ac) => {
     const f = W.o.fCueva, bocas = [[-65.5, 53.5], [-67, 57], [-62, 53]]; let t = 0, k = 1, fin = false; C.lena = Math.max(C.lena, 0); D.objetivo('Aguanta hasta el alba: alimenta la hoguera con la leña del fondo de la cueva y ahuyenta con la antorcha a quien se asome');
-    const mon = W.cosas.length; const pila = D.cosa(W, { p: D.v3(-77, 3, 44), t: () => C.lena ? 'Ya llevas leña' : 'Coger leña de la pila', r: 2.4, si: () => !C.lena, f: () => { C.lena = 1; A.coge(); } }), echa = D.cosa(W, { p: f.sitio.clone().add(D.v3(0, .4, 0)), t: () => C.lena ? 'Echar leña al fuego' : 'Hace falta leña: hay una pila al fondo', r: 2.8, f: () => { if (!C.lena) return; C.lena = 0; k = Math.min(1, k + .55); A.llama(); } });
+    const mon = W.cosas.length; const pila = D.cosa(W, { p: D.v3(-77, 3, 44), t: () => C.lena ? 'Ya llevas leña' : 'Coger leña de la pila', r: 2.4, si: () => !C.lena, f: () => { C.lena = 1; A.coge(); } }), echa = D.cosa(W, { p: f.sitio.clone().add(D.v3(0, .4, 0)), t: () => C.lena ? 'Echar leña al fuego' : 'Hace falta leña: hay una pila al fondo', r: 2.8, f: () => { if (!C.lena) return; C.lena--; k = Math.min(1, k + .55); A.llama(); } });
     if (!W.o.pila) { const G = W.o.pila = new THREE.Group(); for (let i = 0; i < 4; i++) { const l = W.o.lena[i].clone(); l.visible = true; l.position.set(-77 + (i % 2) * .5, 2.6 + (i >> 1) * .18, 44 - (i % 2) * .3); l.rotation.y = .4; G.add(l); } W.scene.add(G); }
     const DUR = 75, L = ac.L; L.forEach((g, i) => { g.a.t = 6 + i * 9; g.a.est = 'fuera'; g.g.visible = false; }); let sil = 2;
     await D.hasta(dt => { t += dt; k = Math.max(0, k - dt / 34); f.escala = D.mez(.25, 1, k); f.on = k > .02 ? 1 : 0; const luz = O.luz(); if ((sil -= dt) < 0) { sil = 5 + Math.random() * 6; A.silbido(D.v3(-60 + Math.random() * 10, 4, 52 + Math.random() * 10)); }
@@ -85,7 +84,7 @@
         if (a.est === 'entra') { const freno = k > .35 ? 8.5 : k > .12 ? 5 : 2; if (df > freno) g.ve(k > .35 ? b[0] : -73.4, k > .35 ? b[1] : 46.4, 1.15, dt, null); else { g.para(dt); g.yaw = Math.atan2(J.x - g.pos.x, J.z - g.pos.z); } if (luz && d < 5.2) { a.est = 'huye'; a.t = 4; A.silbido(g.pos); } else if (d < 1.7 && !luz) { golpe(); L.forEach(q => { q.a.est = 'huye'; q.a.t = 3; }); k = Math.max(k, .5); } }
         else if (a.est === 'huye') { g.pose = 'guardia'; g.ve(-46 + i * 4, 60 - i * 5, 4.2, dt, null); if ((a.t -= dt) < 0) { a.est = 'fuera'; a.t = 7 + Math.random() * 7; g.g.visible = false; } } g.pos.y = D.hacia(g.pos.y, y(g.pos.x, g.pos.z), 12, dt); });
       if (cer < 9 && (C.lat = (C.lat || 0) - dt) < 0) { C.lat = 1; A.latido(1.2 - cer / 10); } if (k < .3 && !C.avk) { C.avk = 1; P('El fuego se muere. Leña, Mateo.'); } if (k > .6) C.avk = 0; if (t > 34 && !C.av2) { C.av2 = 1; P('Silban y se contestan. Hablan de mí. Con educación, creo.'); } return t > DUR; });
-    D.quitaCosa(pila); D.quitaCosa(echa); C.lena = 0; f.escala = 1; f.on = 1;
+    D.quitaCosa(pila); D.quitaCosa(echa); f.escala = 1; f.on = 1;
   };
 
   // ---------- Elena, junto a la cascada ----------

@@ -45,3 +45,4 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @media (prefers-reduced-motion: reduce) { .menu nav button, .banda { transition: none; } }
 
 .lenguas { display: flex; gap: 6px 20px; flex-wrap: wrap; margin: 2.4vh 0 0; } .lenguas button { font: italic 18px var(--cuerpo, inherit); min-height: 44px; padding: 4px 0; opacity: .62; border-bottom: 1px solid transparent; } .lenguas button.sel { opacity: 1; color: #f0b880; border-color: #f0b88088; } .lenguas button:hover, .lenguas button:focus-visible { opacity: 1; outline: 0; }
+.pieguia { left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; font-size: 18px; font-style: italic; opacity: 0; transition: opacity .4s; text-shadow: 0 1px 8px #000, 0 0 3px #000; padding: 0 20px; } .pieguia.ve { opacity: .85; } .pieguia b { font-style: normal; font-size: 14px; border: 1px solid currentColor; border-radius: 3px; padding: 1px 6px; margin: 0 4px 0 14px; }

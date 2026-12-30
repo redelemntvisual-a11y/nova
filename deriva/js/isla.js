@@ -124,7 +124,8 @@
     // ---- choques: cuadrícula de cilindros y lista de cajas giradas ----
     const red = new Map(), CEL = 4, clave = (i, j) => i * 1000 + j; W.palo = (x, z, r, y1 = 99) => { const o = { x, z, r, y1, on: true }, a = Math.floor((x - r) / CEL), b = Math.floor((x + r) / CEL), c = Math.floor((z - r) / CEL), d = Math.floor((z + r) / CEL); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const k = clave(i, j); if (!red.has(k)) red.set(k, []); red.get(k).push(o); } return o; };
     W.tronco = (x, z, r = .3, y = -99) => { const l = red.get(clave(Math.floor(x / CEL), Math.floor(z / CEL))); if (l) for (const o of l) if (o.on && y < o.y1 && (x - o.x) ** 2 + (z - o.z) ** 2 < (o.r + r) ** 2) return true; return false; };
-    W.pared = (x0, z0, x1, z1, g = .5) => { const l = hip(x1 - x0, z1 - z0), n = Math.ceil(l / (g * .8)); for (let i = 0; i <= n; i++) W.palo(D.mez(x0, x1, i / n), D.mez(z0, z1, i / n), g); };
+    W.queToca = (x, z, r = .3, y = -99) => { const l = red.get(clave(Math.floor(x / CEL), Math.floor(z / CEL))); if (l) for (const o of l) if (o.on && y < o.y1 && (x - o.x) ** 2 + (z - o.z) ** 2 < (o.r + r) ** 2) return o; return null; };
+    W.pared = (x0, z0, x1, z1, g = .5) => { const l = hip(x1 - x0, z1 - z0), n = Math.ceil(l / (g * .8)); for (let i = 0; i <= n; i++) W.palo(D.mez(x0, x1, i / n), D.mez(z0, z1, i / n), g).t = 'piedra'; };
     const [qx, qz] = LUG.cueva, PUERTA = Math.atan2(.77, .64);
     W.alto = (x, z, y) => { const h = T.alto(x, z); if (W.puente && y !== undefined) { const p = W.puente(x, z); if (p > h && y > p - .9) return p; } return h; }; W.agua = (x, z) => lejos(x, z, 'laguna') < 17 ? 4 : 0;
     W.choca = (x, z, y) => { if (W.puente && Math.abs(W.puente(x, z) - y) < .7) return W.tronco(x, z, .22, y + .3); const h = T.alto(x, z); if (h < -1.3 || h > y + 1.1 || T.cuesta(x, z) > 1.15) return true; const d = hip(x - qx, z - qz); if (d > 4.9 && d < 7.7 && Math.abs(D.difAng(Math.atan2(z - qz, x - qx), PUERTA)) > (d < 6 ? .3 : .36)) return true; return W.tronco(x, z, .3, y + .3); };
@@ -182,7 +183,7 @@
       if (q.estr > .5 && D.cielo.lluvia < .1 && (al += dt) > .12) { al = 0; const a = Math.random() * 6.28, r = 3 + Math.random() * 16, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r; if (costa(x, z) > 20) luc.suelta(x, T.alto(x, z) + .4 + Math.random() * 1.6, z, { vida: 4, tam: .07, op: .9, vuela: .5, brillo: 5 }); } luc.paso(dt);
       const dc = hip(c.x - qx, c.z - qz), den = D.cine ? 0 : S(7.2, 4.6, dc) * .7; D.cielo.dentro = W.dentro = D.hacia(D.cielo.dentro, den, 4, dt); W.sombra = den > .4; W.lugares(dt, c); D.selva.paso(dt, W, O, c); W.bichos.paso(dt);
     };
-    W.limpia = () => { W.reinicia(); }; W.limpia(); return W;
+    D.oficio.creaIsla(W); W.limpia = () => { W.reinicia(); }; W.limpia(); return W;
   };
   // las hojas proyectan sombra con su silueta
   const SOM = new Map(), sombraHoja = m => { if (SOM.has(m)) return SOM.get(m); const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: m.map, alphaTest: .42, side: 2 }); SOM.set(m, d); return d; };
