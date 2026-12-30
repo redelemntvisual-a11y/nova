@@ -74,6 +74,7 @@
   D.fases.libre = async () => {
     Object.assign(L, { on: true, px: -2700, pz: 1500, h: 2, th: 0, te: 40, ne: 0, ocup: false, sor: false, corona: false, fondea: false, vista: false, piso: false, toca: '' }); D.B.rumbo = -.75; D.B.velas = D.B.izado = 0;
     D.navega = { enMapa: () => [930 + L.px * PX, 300 + L.pz * PX] }; D.destino = () => D.mundo.nombre === 'barco' ? { x: -L.px, z: -L.pz } : { x: D.LUG.templo[0], z: D.LUG.templo[1] };
+    if (!D.partida.diario.length) O.quita('diario');
     barco(D.mundos.barco); isla(D.mundos.isla); templo(D.mundos.templo); await alBarco(false); J.libre = false; J.mira = true; D.sinFieras = true; calma();
     D.tick = dt => { if (!L.on) return; const n = D.mundo.nombre; if (n === 'barco') { mar(dt); sorpresas(dt); } if (n === 'isla') sombras(dt); if ((L.th += dt) > 170 && !D.mundos.barco.cal && !L.ocup && n !== 'templo') hora((L.h + 1) % 6, 50); if (n === 'templo' && J.z > 24.6 && J.libre) saleTemplo(); };
     D.funde(1, 3); await UI.cartel('Mar abierto', 'Exploración', 3.2); D.objetivo('¿Cómo quieres el mar?'); L.sor = (await D.elige('Con sorpresas: tormentas, el megalodón y lo que haya debajo', 'En calma: solo el viento, la isla y yo')) === 0; D.sinFieras = !L.sor; calma(); J.libre = true;

@@ -44,9 +44,10 @@
     atada: { y: -.52, thigh_l: [-.45, .05, .06], thigh_r: [-.45, -.05, -.06], calf_l: [2.1, 0, 0], calf_r: [2.1, 0, 0], foot_l: [.7, 0, 0], foot_r: [.7, 0, 0], spine_01: [.12, 0, 0], neck_01: [.22, 0, 0], upperarm_l: [.55, 0, -.16], upperarm_r: [.55, 0, .16], lowerarm_l: [-.35, -.5, -.3], lowerarm_r: [-.35, .5, .3] },
     acecho: { y: -.3, spine_01: [.42, 0, 0], spine_02: [.14, 0, 0], neck_01: [-.42, 0, 0], thigh_l: [-1.15, .3, .16], thigh_r: [-.72, -.35, -.16], calf_l: [1.35, 0, 0], calf_r: [1.3, 0, 0], foot_l: [-.2, 0, 0], foot_r: [-.4, 0, 0], upperarm_r: [-.55, 0, -.3], lowerarm_r: [-1.25, 0, .1], upperarm_l: [-.3, 0, .3], lowerarm_l: [-.9, 0, 0] },
     guardia: { upperarm_r: [-.05, 0, -.4], lowerarm_r: [-1.25, 0, 0], upperarm_l: [0, 0, .08], lowerarm_l: [-.15, 0, 0], thigh_l: [0, .12, .05], thigh_r: [0, -.12, -.05] },
-    cubre: { y: -.12, spine_01: [-.18, .25, 0], spine_02: [-.1, .12, 0], neck_01: [.3, .3, 0], upperarm_l: [-1.75, 0, -.35], lowerarm_l: [-1.75, 0, -.5], upperarm_r: [-1.1, 0, .1], lowerarm_r: [-1.3, 0, .3], thigh_l: [-.35, .1, .05], thigh_r: [.25, -.1, -.08], calf_l: [.4, 0, 0], calf_r: [.3, 0, 0] },
+    cubre: { y: -.12, spine_01: [-.18, .25, 0], spine_02: [-.1, .12, 0], neck_01: [.3, .3, 0], upperarm_l: [-1.9, 0, -.12], lowerarm_l: [-1.1, 0, -1.4], upperarm_r: [-1.1, 0, .1], lowerarm_r: [-1.3, 0, .3], thigh_l: [-.35, .1, .05], thigh_r: [.25, -.1, -.08], calf_l: [.4, 0, 0], calf_r: [.3, 0, 0] },
     saluda: { upperarm_r: [-2.4, 0, -.35], lowerarm_r: [-.6, 0, 0], upperarm_l: [0, 0, .08], lowerarm_l: [-.15, 0, 0] },
   };
+  D.POSE = POSE;
   const ANIMADOS = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', 'clavicle_l', 'clavicle_r', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r'];
   // mancha suave bajo los pies: sin ella parecen flotar
   let gs, ms; const gSombra = () => gs = gs || new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2), mSombra = () => ms = ms || new THREE.MeshBasicMaterial({ map: D.tHalo, color: 0x000000, transparent: true, opacity: .62, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
