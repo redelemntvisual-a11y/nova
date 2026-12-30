@@ -23,7 +23,8 @@
   // ---------- reparto de luces: muchas lumbres, pocos focos ----------
   D.Luces = class {
     constructor(scene, n = D.segun(6, 5, 3)) { this.focos = Array.from({ length: n }, () => { const l = new THREE.PointLight(0xffffff, 0, 20, 1.7); scene.add(l); return l; }); this.L = []; this.asig = this.focos.map(() => null); }
-    pon(o) { const l = Object.assign({ pos: D.v3(), color: D.col(0xff9238), k: 10, alc: 14, titila: 1, on: 1, f: Math.random() * 99, niv: 0 }, o); if (!(l.color instanceof THREE.Color)) l.color = D.col(l.color); this.L.push(l); return l; }
+    pon(o) { const l = Object.assign({ pos: D.v3(), color: D.col(0xff9238), k: 10, alc: 14, titila: 1, on: 1, f: Math.random() * 99, niv: 0 }, o); if (!(l.color instanceof THREE.Color)) l.color = D.col(l.color); { const c = l.color; if (c.r > c.g && c.g > c.b) { c.g = Math.min(c.r * .8, c.g * 1.32 + .02); c.b = Math.min(c.g * .7, c.b * 1.7 + .02); } } // el fuego ilumina en ámbar, no en rojo
+      this.L.push(l); return l; }
     paso(dt, cam) {
       const t = U.t.value; for (const l of this.L) { l.niv = D.hacia(l.niv, l.on, 5, dt); const p = l.de ? l.de.getWorldPosition(l.pos) : l.pos; l.peso = l.niv * l.k * l.alc / (12 + p.distanceToSquared(cam)) * (l.prio || 1); }
       const top = this.L.filter(l => l.peso > .004).sort((a, b) => b.peso - a.peso).slice(0, this.focos.length);
