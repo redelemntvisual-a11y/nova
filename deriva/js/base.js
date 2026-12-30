@@ -24,7 +24,7 @@
   D.guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D.partida)); } catch (e) { /* nada */ } };
   D.tactil = matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches;
   D.prueba = /[?&]prueba/.test(location.search);
-  const aj = D.ajustes = Object.assign({ calidad: D.tactil ? 'media' : 'alta', volumen: .8, sensibilidad: 1, voz: false }, D.partida.ajustes); D.partida.ajustes = aj;
+  const aj = D.ajustes = Object.assign({ calidad: D.tactil ? 'media' : 'alta', volumen: .8, musica: .8, ambiente: .8, efectos: .8, pantalla: !D.tactil, sensibilidad: 1, voz: false }, D.partida.ajustes); D.partida.ajustes = aj;
   D.alta = aj.calidad === 'alta'; D.baja = aj.calidad === 'baja';
   D.segun = (a, m, b) => D.alta ? a : D.baja ? b : m;
 

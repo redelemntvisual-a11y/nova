@@ -17,23 +17,27 @@
 <section id="menu" class="menu">
   <h1>Deriva</h1>
   <p class="lema">Un cartógrafo, un hueco en el mapa y una isla que no quiere ser encontrada.</p>
-  <nav><button id="continuar" hidden>Continuar</button><button id="nueva">Empezar la travesía</button><button id="explorar">Exploración</button><button id="ajustar">Ajustes</button></nav>
+  <nav><button id="continuar" hidden>Continuar</button><button id="nueva">Empezar la travesía</button><button id="explorar">Exploración</button><button id="ajustar">Ajustes</button><button class="llena solo-tecla">Pantalla completa</button></nav>
   <p class="lenguas" aria-label="Idioma"></p>
-  <p class="mandos solo-tecla"><b>WASD</b><span>caminar</span> <b>Ratón</b><span>mirar</span> <b>E</b><span>usar</span> <b>Shift</b><span>correr o nadar deprisa</span> <b>Espacio</b><span>saltar</span> <b>C</b><span>bucear</span> <b>Tab o Q</b><span>abrir el morral</span> <b>Clic</b><span>usar lo que llevas en la mano</span></p>
+  <p class="mandos solo-tecla"><b>WASD</b><span>caminar</span> <b>Ratón</b><span>mirar</span> <b>E</b><span>usar</span> <b>Shift</b><span>correr o nadar deprisa</span> <b>Espacio</b><span>saltar</span> <b>C</b><span>bucear</span> <b>Tab o Q</b><span>abrir el morral</span> <b>Clic</b><span>usar lo que llevas en la mano</span> <b>P</b><span>pantalla completa</span></p>
   <p class="mandos solo-tactil">Palo de la izquierda para andar. Arrastra a la derecha para mirar.</p>
 </section>
 <section id="pausa" class="menu">
   <h1 style="font-size:clamp(48px,10vh,96px)">En calma</h1>
   <p class="lema" id="obj-pausa"></p>
-  <nav><button id="sigue">Seguir</button><button id="ajustar2">Ajustes</button><button id="almenu">Volver al inicio</button></nav>
-  <p class="mandos solo-tecla"><b>WASD</b><span>caminar</span> <b>E</b><span>usar</span> <b>Shift</b><span>correr o nadar deprisa</span> <b>Espacio</b><span>saltar</span> <b>C</b><span>bucear</span> <b>Tab o Q</b><span>abrir el morral</span> <b>Clic</b><span>usar lo que llevas en la mano</span></p>
+  <nav><button id="sigue">Seguir</button><button id="ajustar2">Ajustes</button><button class="llena solo-tecla">Pantalla completa</button><button id="almenu">Volver al inicio</button></nav>
+  <p class="mandos solo-tecla"><b>WASD</b><span>caminar</span> <b>E</b><span>usar</span> <b>Shift</b><span>correr o nadar deprisa</span> <b>Espacio</b><span>saltar</span> <b>C</b><span>bucear</span> <b>Tab o Q</b><span>abrir el morral</span> <b>Clic</b><span>usar lo que llevas en la mano</span> <b>P</b><span>pantalla completa</span></p>
   <p class="mandos">La partida se guarda sola en cada capítulo.</p>
 </section>
 <section id="ajustes" class="menu">
   <h1 style="font-size:clamp(44px,9vh,84px);margin-bottom:4vh">Ajustes</h1>
   <div class="ajuste">
     <span>Imagen</span><div class="ops" data-aj="calidad"><button data-v="alta">Alta</button><button data-v="media">Media</button><button data-v="baja">Ligera</button></div>
+    <span class="con-llena">Pantalla</span><div class="ops con-llena" data-aj="pantalla"><button data-v="true">Completa al jugar</button><button data-v="false">En ventana</button></div>
     <span>Volumen</span><input type="range" min="0" max="1" step=".05" data-rango="volumen" aria-label="Volumen">
+    <span>Música</span><input type="range" min="0" max="1" step=".05" data-rango="musica" aria-label="Música">
+    <span>Mar y viento</span><input type="range" min="0" max="1" step=".05" data-rango="ambiente" aria-label="Mar y viento">
+    <span>Efectos</span><input type="range" min="0" max="1" step=".05" data-rango="efectos" aria-label="Efectos">
     <span>Ratón</span><input type="range" min=".3" max="2.4" step=".1" data-rango="sensibilidad" aria-label="Sensibilidad del ratón">
     <span>Voz en off</span><div class="ops" data-aj="voz"><button data-v="true">Leída por el navegador</button><button data-v="false">Solo subtítulos</button></div>
   </div>
@@ -73,6 +77,7 @@
 <script src="js/barco.js"></script>
 <script src="js/jugador.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/musica.js"></script>
 <script src="js/objetos.js"></script>
 <script src="js/textos.js"></script>
 <script src="js/ui.js"></script>

@@ -617,5 +617,16 @@
 "Bajar": "Down",
 "<b>Al agua</b>Palo a fondo: nadar deprisa. Bajar y Salto: hundirte y subir": "<b>Overboard</b>Push the stick fully to swim fast. Down and Jump: sink and rise",
 "<b>Al agua</b>Mayús: nadar deprisa. C: bucear. Espacio: subir": "<b>Overboard</b>Shift: swim fast. C: dive. Space: rise",
-"<b>Sin aire</b>Sube a respirar": "<b>Out of air</b>Come up to breathe"
+"<b>Sin aire</b>Sube a respirar": "<b>Out of air</b>Come up to breathe",
+"Pantalla completa": "Full screen",
+"Salir de pantalla completa": "Exit full screen",
+"pantalla completa": "full screen",
+"Pantalla": "Screen",
+"Completa al jugar": "Full screen while playing",
+"Pantalla completa: pulsa F11": "Full screen: press F11",
+"En ventana": "In a window",
+"Música": "Music",
+"Mar y viento": "Sea and wind",
+"Efectos": "Effects",
+"<b>Pantalla completa</b>Aquí no se puede abrir sola. Pulsa F11, o abre el juego en su propia pestaña": "<b>Full screen</b>It can't open by itself here. Press F11, or open the game in its own tab"
 };

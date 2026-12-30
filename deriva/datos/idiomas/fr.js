@@ -617,5 +617,16 @@
 "Bajar": "Descendre",
 "<b>Al agua</b>Palo a fondo: nadar deprisa. Bajar y Salto: hundirte y subir": "<b>À l’eau</b>Manche à fond : nager vite. Descendre et Saut : plonger et remonter",
 "<b>Al agua</b>Mayús: nadar deprisa. C: bucear. Espacio: subir": "<b>À l’eau</b>Maj : nager vite. C : plonger. Espace : remonter",
-"<b>Sin aire</b>Sube a respirar": "<b>Plus d’air</b>Remonte respirer"
+"<b>Sin aire</b>Sube a respirar": "<b>Plus d’air</b>Remonte respirer",
+"Pantalla completa": "Plein écran",
+"Salir de pantalla completa": "Quitter le plein écran",
+"pantalla completa": "plein écran",
+"Pantalla": "Écran",
+"Completa al jugar": "Plein écran en jeu",
+"Pantalla completa: pulsa F11": "Plein écran : appuyez sur F11",
+"En ventana": "En fenêtre",
+"Música": "Musique",
+"Mar y viento": "Mer et vent",
+"Efectos": "Effets",
+"<b>Pantalla completa</b>Aquí no se puede abrir sola. Pulsa F11, o abre el juego en su propia pestaña": "<b>Plein écran</b>Impossible de l'ouvrir tout seul ici. Appuyez sur F11, ou ouvrez le jeu dans son propre onglet"
 };
