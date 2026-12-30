@@ -1,0 +1,12 @@
+// Hace fotos del juego sin jugarlo.  node foto.js calidad 'salida.png::codigo' 'salida2.png::codigo' ...
+// En el código: D (el juego), G = D.juego, J = D.jugador, W = D.mundo. ANCHO, ALTO y MOVIL por variables de entorno.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..');
+const [, , cal, ...tomas] = process.argv, w = +(process.env.ANCHO || 1280), h = +(process.env.ALTO || 720);
+const tipo = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
+const s = http.createServer((q, r) => { const u = q.url.split('?')[0], f = path.join(R, u === '/' ? 'index.html' : u); try { r.setHeader('content-type', tipo[path.extname(f)] || 'application/octet-stream'); r.end(fs.readFileSync(f)); } catch (e) { r.statusCode = 404; r.end(); } }).listen(0, async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), t0 = Date.now(); let mal = 0;
+  const p = await b.newPage({ viewport: { width: w, height: h } }), v = new Set(); p.on('console', m => { const t = m.text().slice(0, 1800); if (m.type() === 'error') mal = 1; if (!/GPU stall|swiftshader|favicon/i.test(t) && !v.has(t)) { v.add(t); console.log(t); } }); p.on('pageerror', e => { mal = 1; console.log('ERR', e.stack); });
+  await p.addInitScript(c => { try { if (!localStorage.getItem('deriva-1')) localStorage.setItem('deriva-1', JSON.stringify({ ajustes: { calidad: c } })); } catch (e) { /* nada */ } }, cal);
+  await p.goto(`http://localhost:${s.address().port}/?prueba`); await p.waitForFunction('window.listo', null, { timeout: 170000 }).catch(e => { mal = 1; console.log(e.message); }); console.log('listo en', ((Date.now() - t0) / 1000).toFixed(1), 's');
+  for (const t of tomas) { const i = t.indexOf('::'), f = t.slice(0, i); const r = await p.evaluate(async c => { const D = window.DERIVA, G = D.juego, J = D.jugador; try { const f = new (Object.getPrototypeOf(async function () {}).constructor)('D', 'G', 'J', c); const r = await f(D, G, J); D.ren.info.reset(); D.ren.info.autoReset = false; G.pinta(); const i = D.ren.info.render; return JSON.stringify(r ?? null) + ` · ${i.triangles} triángulos, ${i.calls} dibujos`; } catch (e) { return 'EXC ' + e.stack; } }, t.slice(i + 2)); if (/^EXC/.test(r)) mal = 1; console.log(path.basename(f), r); if (f !== '-') await p.screenshot({ path: f }); }
+  await b.close(); s.close(); process.exitCode = mal; });

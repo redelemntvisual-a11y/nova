@@ -37,6 +37,8 @@
 
   // Niebla propia: exponencial, por distancia real, y encendida hacia el sol (o la luna)
   const K = THREE.ShaderChunk;
+  // las lumbres no queman lo que tienen pegado: la luz deja de crecer a menos de un metro y pico
+  K.lights_pars_begin = K.lights_pars_begin.replace('max( pow( lightDistance, decayExponent ), 0.01 )', '( pow( lightDistance, decayExponent ) + 2.6 )');
   K.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vNie;\n#endif';
   K.fog_vertex = '#ifdef USE_FOG\n vNie = mvPosition.xyz;\n#endif';
   K.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; varying vec3 vNie; uniform float fogDensity; uniform vec3 uNieSol, uNieDir;\n#endif';
@@ -76,7 +78,7 @@
     roca: { ini: 'uniform sampler2D tRoca; uniform float eRoca, musgo; varying vec3 vRp, vRn;\n vec3 ftri(vec3 p, vec3 n){ vec3 w = pow(abs(n), vec3(5.)); w /= w.x + w.y + w.z; return texture2D(tRoca, p.zy).rgb * w.x + texture2D(tRoca, p.xz).rgb * w.y + texture2D(tRoca, p.xy).rgb * w.z; }',
       vIni: 'varying vec3 vRp, vRn;', v: '#ifdef USE_INSTANCING\n vRp = (instanceMatrix * vec4(transformed, 1.)).xyz; vRn = mat3(instanceMatrix) * objectNormal;\n#else\n vRp = (modelMatrix * vec4(transformed, 1.)).xyz; vRn = mat3(modelMatrix) * objectNormal;\n#endif',
       color: 'vec3 rn_ = normalize(vRn); vec3 rk_ = ftri(vRp * eRoca, rn_); rk_ = mix(rk_, ftri(vRp * eRoca * .23, rn_), .45); float ra_ = dot(rk_, vec3(.4, .4, .2)); diffuseColor.rgb *= rk_ / .33; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.075, .12, .032) * (.5 + ra_ * 2.), musgo * smoothstep(.45, .85, rn_.y + ra_ - .3));',
-      normal: 'normal = relieve_(normal, ra_ * .11, -vViewPosition);' },
+      normal: 'normal = relieve_(normal, ra_ * .04, -vViewPosition);' },
     // hojas: dejan pasar la luz a contraluz y se mecen
     hoja: { ini: 'uniform vec3 uSolV, uSolC; uniform float uContra;', luz: 'totalEmissiveRadiance += diffuseColor.rgb * uSolC * uContra * (.35 + .65 * pow(max(dot(normalize(-vViewPosition), uSolV), 0.), 3.));' },
     mece: { vIni: 'uniform float uT, uVi;', v: ` { vec3 b_ = vec3(0.);

@@ -29,7 +29,7 @@
       const top = this.L.filter(l => l.peso > .004).sort((a, b) => b.peso - a.peso).slice(0, this.focos.length);
       // cada foco conserva su lumbre mientras siga entre las elegidas: así no hay saltos
       this.focos.forEach((f, i) => { if (this.asig[i] && !top.includes(this.asig[i])) this.asig[i] = null; }); for (const l of top) if (!this.asig.includes(l)) { const i = this.asig.indexOf(null); if (i >= 0) { this.asig[i] = l; this.focos[i].userData.e = 0; } }
-      this.focos.forEach((f, i) => { const l = this.asig[i]; if (!l) { f.intensity = 0; return; } f.userData.e = D.hacia(f.userData.e || 0, 1, 7, dt); const s = t * 9 + l.f * 7, ti = 1 + l.titila * (.11 * Math.sin(s) + .08 * Math.sin(s * 2.37 + 1) + .07 * Math.sin(s * 5.1) + .05 * Math.sin(s * .41)); f.position.copy(l.pos); if (l.titila) { f.position.x += Math.sin(s * 1.3) * .03 * l.titila; f.position.y += Math.sin(s * 1.9) * .03 * l.titila; } f.color.copy(l.color); f.distance = l.alc; f.intensity = l.k * l.niv * ti * f.userData.e; });
+      this.focos.forEach((f, i) => { const l = this.asig[i]; if (!l) { f.intensity = 0; return; } f.userData.e = D.hacia(f.userData.e || 0, 1, 7, dt); const s = t * 9 + l.f * 7, ti = 1 + l.titila * (.11 * Math.sin(s) + .08 * Math.sin(s * 2.37 + 1) + .07 * Math.sin(s * 5.1) + .05 * Math.sin(s * .41)); f.position.copy(l.pos); if (l.titila) { f.position.x += Math.sin(s * 1.3) * .03 * l.titila; f.position.y += Math.sin(s * 1.9) * .03 * l.titila; } f.color.copy(l.color); f.distance = l.alc; f.intensity = 1.35 * l.k * l.niv * ti * f.userData.e; });
     }
   };
 
