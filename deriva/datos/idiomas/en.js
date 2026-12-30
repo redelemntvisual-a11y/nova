@@ -603,5 +603,6 @@
 "<b>Fuerte de la costa</b>Que silben lo que quieran": "<b>Coastal fort</b>Let them whistle all they like",
 "<b>Suenan las conchas</b>Alguien ha rozado la cuerda y se ha echado atrás": "<b>The shells rattle</b>Someone brushed the rope and backed away",
 "<b>Se nubla</b>Un techo no vendría mal": "<b>It clouds over</b>A roof would not hurt",
-"<b>Escampa</b>Huele a tierra": "<b>It clears up</b>It smells of earth"
+"<b>Escampa</b>Huele a tierra": "<b>It clears up</b>It smells of earth",
+"Mi barco": "My ship"
 };

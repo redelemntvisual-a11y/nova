@@ -603,5 +603,6 @@
 "<b>Fuerte de la costa</b>Que silben lo que quieran": "<b>Fort côtier</b>Qu'ils sifflent tant qu'ils veulent",
 "<b>Suenan las conchas</b>Alguien ha rozado la cuerda y se ha echado atrás": "<b>Les coquillages claquent</b>Quelqu'un a frôlé la corde et a reculé",
 "<b>Se nubla</b>Un techo no vendría mal": "<b>Ça se couvre</b>Un toit ne ferait pas de mal",
-"<b>Escampa</b>Huele a tierra": "<b>Ça s'éclaircit</b>Ça sent la terre"
+"<b>Escampa</b>Huele a tierra": "<b>Ça s'éclaircit</b>Ça sent la terre",
+"Mi barco": "Mon navire"
 };
