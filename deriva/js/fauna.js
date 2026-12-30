@@ -115,7 +115,7 @@
       // el empujón te devuelve a la orilla
       let b = -99, d = [0, -1]; for (let i = 0; i < 16; i++) { const a = i * .3927, h = T.alto(J.x + Math.cos(a) * 4, J.z + Math.sin(a) * 4); if (h > b && h < 2) { b = h; d = [Math.cos(a), Math.sin(a)]; } } const m = D.mundo; let ant = 0;
       if (!dos) { await D.anima(1, k => { const p = T.alto(J.x, J.z) > -.3 ? 0 : (k - ant) * 9; ant = k; const x = J.x + d[0] * p, z = J.z + d[1] * p; if (D.mundo === m && !W.choca(x, z, J.y)) { J.x = x; J.z = z; } D.imagenFinal.golpe = .55 * (1 - k); }); }
-      else { J.libre = false; await D.funde(0, .5); D.imagenFinal.golpe = 0; let x = J.x, z = J.z; for (let i = 0; i < 60 && T.alto(x, z) < .7; i++) { x += d[0] * .5; z += d[1] * .5; } if (W.choca(x, z, T.alto(x, z))) { x = -6; z = 74; } J.pon(x, z, J.yaw); await D.dormir(1); await D.funde(1, 1.4); J.libre = true; }
+      else { J.libre = false; await D.funde(0, .5); D.imagenFinal.golpe = 0; let x = J.x, z = J.z; for (let i = 0; i < 60 && T.alto(x, z) < .7; i++) { x += d[0] * .5; z += d[1] * .5; } if (T.alto(x, z) < .7 || W.choca(x, z, T.alto(x, z))) { x = -6; z = 74; } /* lejos de la costa no hay orilla cerca: a la playa */ J.pon(x, z, J.yaw); await D.dormir(1); await D.funde(1, 1.4); J.libre = true; }
       D.imagenFinal.golpe = 0; D.imagenFinal.color.set(0); D.anota('tiburon'); D.dice('', dos ? 'Dos veces. A la tercera se queda con la bota y con lo de dentro.' : 'Dientes. El mar también tiene guardianes.'); this.ocupado = false;
     }
   };
