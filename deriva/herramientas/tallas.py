@@ -3,6 +3,9 @@ import sys, time, os; from animales import *
 caja = lambda c, r, red=.02, rx=0, rz=0: (lambda X, Y, Z: (lambda q: np.sqrt(sum(np.maximum(np.abs(a) - b + red, 0) ** 2 for a, b in zip(q, r))) + np.minimum(np.maximum(np.maximum(np.abs(q[0]) - r[0], np.abs(q[1]) - r[1]), np.abs(q[2]) - r[2]) + red, 0) - red)(gira(X, Y, Z, c, rx, rz)))
 cil = lambda y0, y1, r, cz=0: (lambda X, Y, Z: smax(np.sqrt(X ** 2 + (Z - cz) ** 2) - r, np.abs(Y - (y0 + y1) / 2) - (y1 - y0) / 2, .02))
 class Talla(Bicho):
+    lejos = False
+    def pega(s, q, *a):  # de lejos no se ven dientes ni collares
+        if not s.lejos or np.ptp(q[0], axis=0).max() > .3: super().pega(q, *a)
     def saca(s, pinta, piel=.0, det=None):
         M = s.M; f = None
         for h, c, fn, k in s.P: d = fn(M.X, M.Y, M.Z).astype(F); f = d if f is None else smin(f, d, k)
@@ -12,8 +15,8 @@ class Talla(Bicho):
         p, n, t = M.malla(f, s.tri); ao = M.ao(p, n, (M.h * 2, M.h * 4, M.h * 8, M.h * 16)); cv = np.clip((M.en(p - n * M.h * 2.2) + M.h * 2.2) / (M.h * 2.2), -1, 1); D = np.stack([fn(p[:, 0:1], p[:, 1:2], p[:, 2:3])[:, 0] for _, _, fn, _ in s.P], 1); D -= D.min(1, keepdims=True); w = np.exp(-D / (M.h * .5)); c = (w @ np.stack([q[1] for q in s.P])) / w.sum(1, keepdims=True); c = pinta(p, n, c, ao, cv); p, n, t, c = espeja(p, n, t, c); L = [[p], [n], [t], [c]]; o = len(p)
         for v, nn, tt, cc, _ in s.X: [a.append(q) for a, q in zip(L, (v, nn, np.array(tt) + o, cc))]; o += len(v)
         p, n, t, c = [np.concatenate(a) for a in L]; print(s.nom, len(t), flush=True); return empaca(p.astype(F), n, c, t)
-def cabeza():
-    B = Talla('cabeza', [0, -1.05, -1.1], [.95, 1.3, .95], .021, 7000, .06); p = B.pon; g = 0x7d7a6c
+def cabeza(l=0):
+    B = Talla('cabeza', [0, -1.05, -1.1], [.95, 1.3, .95], .021, 1300 if l else 7000, .06); p = B.pon; g = 0x7d7a6c
     p('', g, E((0, .15, .05), (.74, 1.02, .78))); p('', g, E((0, -.35, -.12), (.58, .62, .62)), .12); p('', g, E((0, -.72, -.42), (.27, .20, .20)), .10)      # cráneo, mandíbula, barbilla
     p('', g, lambda X, Y, Z: smax(elip(X, Y, Z, (0, .22, .05), (.80, 1.02, .84)), np.abs(Y - .60 + .10 * np.abs(X)) - .115, .03), .02); p('', g, E((0, .62, -.80), (.13, .15, .07)), .02)                                       # cinta del casco
     p('', g, Ca((.07, .36, -.74), (.42, .40, -.60), .062, .05), .05); p('', g, E((.27, .20, -.645), (.165, .085, .09)), .02); B.quita(E((.27, .195, -.76), (.12, .035, .06)), .015); p('', g, E((.27, .20, -.70), (.125, .044, .045)), .008); p('', g, Ca((.11, .275, -.70), (.43, .255, -.58), .026, .024), .02); p('', g, Ca((.13, .125, -.68), (.41, .13, -.57), .024, .02), .025)
@@ -24,8 +27,8 @@ def cabeza():
     def pinta(p, n, c, ao, cv):
         q = frac(p, 3, 5); c = c * (1 + .16 * q + .10 * frac(p, 8, 24))[:, None]; c = mezcla(c, 0xa39c84, sm(.25, .8, frac(p, 12, 3)) * .5); m = sm(.25, .75, n[:, 1] + .35 * q + .25 * frac(p, 19, 9)) * .92; m = np.maximum(m, sm(.45, .9, frac(p, 23, 2.6)) * .55); c = mezcla(c, 0x4e6f28, m); c = mezcla(c, 0x7a9a3a, m * sm(.2, .9, frac(p, 29, 20)) * .6); return c * (.16 + .95 * ao ** 1.3)[:, None]
     return B.saca(pinta, .006, gr)
-def totem(tipo):
-    B = Talla(f'totem{tipo}', [0, -.3, -.75], [.98, 3.55, .62], .0165, 9000, .03); p = B.pon; g, os_ = 0xa0673a, 0x6b4024; al = [0, .28][tipo]
+def totem(tipo, l=0):
+    B = Talla(f'totem{tipo}', [0, -.3, -.75], [.98, 3.55, .62], .0165, 1700 if l else 9000, .03); B.lejos = l; p = B.pon; g, os_ = 0xa0673a, 0x6b4024; al = [0, .28][tipo]
     p('', g, cil(-.4, 1.15 + al, .36)); 
     for y, r, h in ([(.42, .42, .05), (.56, .45, .07), (1.02, .43, .06)] if tipo == 0 else [(.50, .42, .06), (1.10, .43, .05), (1.24, .47, .07), (1.39, .43, .05)]): p('', os_ if h < .06 else g, cil(y - h, y + h, r), .012)
     for a in np.linspace(.0, 1.57, 5): p('', g, caja((np.sin(a) * .43, .79 + al * .4, -np.cos(a) * .43), (.085, .115, .06), .02, 0, 0), .02) if tipo == 0 else p('', g, E((np.sin(a) * .42, .82, -np.cos(a) * .42), (.10, .17, .06)), .015)
@@ -50,7 +53,7 @@ def totem(tipo):
     det = lambda X, Y, Z: .007 * np.maximum(0, 1 - np.abs(np.sin(np.arctan2(X, -Z) * 13 + 1.1 * np.sin(Y * 3.1))) * 5) + .012 * np.maximum(0, 1 - np.abs(np.arctan2(X, -Z) - 1.9 - .10 * np.sin(Y * 5)) * 30)
     def pinta(p, n, c, ao, cv): a = np.arctan2(p[:, 0], -p[:, 2]); v = np.sin(a * 34 + 2.5 * np.sin(p[:, 1] * 2.2) + 3 * frac(p * [1, .15, 1], 4, 7)); c = c * (1 + .13 * v + .16 * frac(p * [1, .25, 1], 5, 9))[:, None]; c = mezcla(c, 0xdba566, sm(.80, 1.0, ao) * .35); c = mezcla(c, 0x46662a, sm(.35, .0, p[:, 1] + .2 * frac(p, 7, 5)) * .75); c = mezcla(c, 0x5d7a30, sm(.55, .95, n[:, 1] + .3 * frac(p, 8, 12)) * .45); return c * (.05 + 1.05 * ao ** 1.8)[:, None]
     return B.saca(pinta, .0015, det)
-T = dict(cabeza=cabeza, totem0=lambda: totem(0), totem1=lambda: totem(1))
+T = dict(cabeza=cabeza, totem0=lambda: totem(0), totem1=lambda: totem(1), cabeza_=lambda: cabeza(1), totem0_=lambda: totem(0, 1), totem1_=lambda: totem(1, 1))
 def uno(n):
     try: return n, T[n]()
     except Exception as e: import traceback; print(traceback.format_exc()[-800:]); return n, None

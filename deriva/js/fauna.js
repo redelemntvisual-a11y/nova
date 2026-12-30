@@ -9,7 +9,7 @@
   // Material de lo que nada. Visto desde fuera, lo sumergido se dibuja sobre la superficie, teñido y desvaído según lo hondo que esté.
   const piel = (o = {}) => {
     const u = { uSup: { value: 0 }, uTur: { value: o.tur ?? .55 }, uAg: { value: D.col(0x1d7f86) }, uOnd: { value: new THREE.Vector3(o.k ?? 3, o.w ?? 7, o.a ?? .08) }, uCola: { value: o.cola ?? 1 } }, m = o.lambert ? new THREE.MeshLambertMaterial({ vertexColors: true, map: o.map || null, transparent: true, depthWrite: true }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: o.rug ?? .35, metalness: .05, transparent: true, depthWrite: !!o.escribe });
-    D.modifica(m, [], u, { id: 'nada' + (o.inst ? 'i' : '') + (o.id || ''), vIni: `uniform float uT, uSup, uCola; uniform vec3 uOnd; varying float vHu; ${o.inst ? 'attribute float fase;' : ''}`, v: `{ float co_ = smoothstep(-uCola * .5, uCola, position.z); transformed.x += sin(position.z * uOnd.x - uT * uOnd.y ${o.inst ? '+ fase' : ''}) * uOnd.z * (co_ + .12); }`, ini: 'varying float vHu; uniform float uTur; uniform vec3 uAg;', color: 'float hu_ = max(vHu, 0.); diffuseColor.a *= exp(-hu_ * uTur) * mix(1., .72, smoothstep(0., .25, hu_)); diffuseColor.rgb = mix(diffuseColor.rgb, uAg, (1. - exp(-hu_ * 2.1)) * .92 + .06 * step(.01, hu_));' });
+    D.modifica(m, [], u, { id: 'nada' + (o.inst ? 'i' : '') + (o.id || ''), vIni: `uniform float uT, uSup, uCola; uniform vec3 uOnd; varying float vHu; ${o.inst ? 'attribute float fase;' : ''}`, v: `{ float co_ = smoothstep(-uCola * .5, uCola, position.z); transformed.x += sin(position.z * uOnd.x - uT * uOnd.y ${o.inst ? '+ fase' : ''}) * uOnd.z * (co_ + .12); }`, ini: 'varying float vHu; uniform float uTur; uniform vec3 uAg;', color: `float hu_ = max(vHu, 0.); diffuseColor.a *= exp(-hu_ * uTur) * mix(1., .72, smoothstep(0., .25, hu_)); diffuseColor.rgb = mix(diffuseColor.rgb, uAg, ((1. - exp(-hu_ * 2.1)) * .92 + .06 * step(.01, hu_)) * ${(o.velo ?? 1).toFixed(2)});` });;
     const ant = m.onBeforeCompile; m.onBeforeCompile = s => { ant(s); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition = vec4(transformed, 1.);
       #ifdef USE_INSTANCING
        mvPosition = instanceMatrix * mvPosition;
@@ -117,7 +117,7 @@
       D.imagenFinal.golpe = 0; D.imagenFinal.color.set(0); D.anota('tiburon'); D.dice('', dos ? 'Dos veces. A la tercera se queda con la bota y con lo de dentro.' : 'Dientes. El mar también tiene guardianes.'); this.ocupado = false;
     }
   };
-  D.Fauna.Voladores = Voladores;
+  D.Fauna.Voladores = Voladores; D.Fauna.piel = piel;
 
   // ---------- el kraken ----------
   // W: mundo del barco. Coordenadas de cubierta: el calamar se agarra y se mece con el casco

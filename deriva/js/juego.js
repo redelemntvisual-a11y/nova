@@ -64,7 +64,7 @@
       m.luces.paso(dt, U.camPos.value); let c = 0; for (const x of m.fuegos) { const d = x.g.getWorldPosition(pp).distanceTo(U.camPos.value); x.paso(dt, d); c = Math.max(c, x.niv * Math.min(1, x.tam) * D.suave(9, 1.5, d)); } if (O.actual === 'antorcha') c = Math.max(c, .25); G.lumbre = c; O.paso(dt, cam); if (corre) busca(dt); else UI.aviso(''); }
     lluviaCerca(m, dt); if (m.fauna) m.fauna.paso(dt); D.cielo.paso(dt, m.m, U.camPos.value); U.solVista.value.copy(U.solDir.value).transformDirection(cam.matrixWorldInverse); if (m.lluvia) m.lluvia.paso(); if (m.mar) m.mar.paso(U.camPos.value, m.scene, m.luces); D.audio.paso_(dt, cam);
   };
-  G.pinta = () => { O.cam.aspect = cam.aspect = W / H; O.cam.updateProjectionMatrix(); pon('lente', D.imagenFinal.lente > .5); D.imagenFinal.pinta(D.mundo.scene, cam, D.cine || !J.mira || !O.actual ? null : O); };
+  G.pinta = () => { O.cam.aspect = cam.aspect = W / H; O.cam.updateProjectionMatrix(); if (D.mundo.recorta) { cam.updateProjectionMatrix(); D.mundo.recorta(cam); } pon('lente', D.imagenFinal.lente > .5); D.imagenFinal.pinta(D.mundo.scene, cam, D.cine || !J.mira || !O.actual ? null : O); };
   const bucle = t => { requestAnimationFrame(bucle); const ms = t - ultima; ultima = t; if (document.hidden) return; if (ms < 200) mide(ms); G.paso(Math.min(.05, ms / 1000)); G.pinta(); };
 
   // ---------- menús ----------
