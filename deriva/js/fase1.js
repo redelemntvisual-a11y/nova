@@ -97,6 +97,7 @@ const ro = D.lim((W.ant ?? 0) - an.x, -1, 1) / Math.max(dt, .004); W.ant = an.x;
     D.anima(6, k => { D.mar.ola = D.mez(.45, ola0, k); W.fauna.miedo = 1 - k; B.velas = .3 + .7 * k; }); A.nivel('mar', .5, 4); A.nivel('viento', .16, 4); D.cielo.tormenta = false; D.cielo.pon('ocaso', 9); D.anima(5, k => { D.cielo.lluvia = .8 * (1 - k); }); A.nivel('lluvia', 0, 4); W.cal = null; cal.quita(); await D.dice('', 'La proa a la isla. Antes de que cambie de idea.', 2.8);
   };
 
+  D.calamar = calamar;
   const tormenta = async W => {
     B.tormenta = true; D.cielo.pon('tormenta', 16); A.pon('tormenta'); A.ambiente({ mar: .85, viento: .5, crujido: 1, lluvia: 0 }); D.cielo.alRayo = k => A.trueno(k); D.anima(20, k => { D.mar.ola = 1 + 2 * k; }); D.anima(14, k => { D.mar.bio = k * .8; });
     await D.dice('', 'El cielo se ha cerrado como una puerta.'); await D.dormir(2); D.cielo.relampago(1); D.cielo.tormenta = true; D.anima(7, k => { D.cielo.lluvia = k; }); A.nivel('lluvia', .4, 3); await D.dormir(2.5); await D.dice('', 'El agua. Dios mío, el agua está ardiendo de azul.');
