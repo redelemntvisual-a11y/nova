@@ -31,7 +31,7 @@
     // ---- cubiertas por las que se anda ----
     const cols = g.cols, esc = z => D.lim((z - 3.62) / 2.68) * 2.3, enEsc = (x, z) => x < -1.72 && x > -2.95 && z > 3.62 && z < 6.42;
     W.alto = (x, z, y) => { if (enEsc(x, z)) { const h = esc(z); if (y > h - .75) return h; return 0; } if (z >= 6.3) return y > 1.5 ? 2.3 : 0; if (Math.abs(x) < .85 && z < -7.02) return .74 * D.lim((-7.02 - z) / .76); if (z < -7.8) return .74; return 0; };
-    W.choca = (x, z, y) => { if (z > 12.95 || z < -12.4 || Math.abs(x) > F.ancho(z) - .46) return true; if (enEsc(x, z) && esc(z) - y > .7) return true; if (z < -7.7 && y < .3 && Math.abs(x) > .8) return true; for (const c of cols) { if (!c.on || y + .42 > c.y1 || y + 1.7 < c.y0) continue; if (enEsc(x, z) && c.z0 > 6 && y > 1.3) continue; const dx = x - D.lim(x, c.x0, c.x1), dz = z - D.lim(z, c.z0, c.z1); if (dx * dx + dz * dz < .0784) return true; } return false; };
+    W.choca = (x, z, y) => { if (z > 12.95 || z < -12.4 || Math.abs(x) > F.ancho(z) - .46) return true; if (x < -2.88 && z > 3.5 && z < 6.4) return true; if (enEsc(x, z) && esc(z) - y > .7) return true; if (z < -7.7 && y < .3 && Math.abs(x) > .8) return true; for (const c of cols) { if (!c.on || y + .42 > c.y1 || y + 1.7 < c.y0) continue; if (enEsc(x, z) && c.z0 > 6 && y > 1.3) continue; const dx = x - D.lim(x, c.x0, c.x1), dz = z - D.lim(z, c.z0, c.z1); if (dx * dx + dz * dz < .0784) return true; } return false; };
     W.sup = () => 'madera'; W.agua = () => -99;
     const v = D.v3(), an = { x: 0, z: 0, y: 0 };
     W.paso = dt => {
