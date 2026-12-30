@@ -6,7 +6,7 @@
   const ISLAS = [['San Telmo', 240, 690, 1.15], ['Las Hermanas', 420, 810, .75], ['Punta Triste', 560, 560, .55], ['Isla de la Sal', 160, 400, .9], ['La Ciega', 830, 730, .6]];
   const L = D.libre = { on: false };
 
-  const ambiente = () => { const n = D.mundo.nombre, h = L.h, no = h >= 4; if (n === 'barco') A.ambiente({ mar: .5, viento: .16, crujido: .5, aves: no ? 0 : .3 }); else if (n === 'isla') A.ambiente({ orilla: .5, mar: .12, viento: .1, aves: no ? 0 : .9, grillos: no ? .5 : 0, selva: .3 }); else A.ambiente({ cueva: .6, cascada: .06 }); };
+  const ambiente = () => { const n = D.mundo.nombre, h = L.h, no = h >= 4, ll = n !== 'templo' && (agOn || D.cielo.lluvia > .02) && A.quiere ? A.quiere.lluvia || 0 : 0; if (n === 'barco') A.ambiente({ mar: .5, viento: .16, crujido: .5, aves: no ? 0 : .3 }); else if (n === 'isla') A.ambiente({ orilla: .5, mar: .12, viento: .1, aves: no ? 0 : .9, grillos: no ? .5 : 0, selva: .3 }); else A.ambiente({ cueva: .6, cascada: .06 }); if (ll) A.nivel('lluvia', ll, 1); /* cambiar la hora no calla el chubasco */ };
   const hora = (h, s = 0) => { L.h = h; L.th = 0; { const W = D.mundos.barco, on = h === 3 || h === 4 ? 1 : h === 1 ? 0 : -1; if (on >= 0) W.enciende(on); } if (D.mundo.nombre !== 'templo') { D.cielo.pon(HORAS[h], s); D.anima(Math.max(.1, s), k => { D.mar.bio = D.mez(D.mar.bio, h === 5 ? (L.corona ? .8 : .35) : 0, k); }); ambiente(); } };
   // pasar el rato: se apaga la vista y vuelve a otra hora
   const espera = async h => { J.libre = false; await D.funde(0, 1.4); hora(h); await UI.cartel(NOM[h], '', 2); await D.funde(1, 1.8); J.libre = true; };

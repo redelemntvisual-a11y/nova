@@ -604,5 +604,8 @@
 "<b>Suenan las conchas</b>Alguien ha rozado la cuerda y se ha echado atrás": "<b>Les coquillages claquent</b>Quelqu'un a frôlé la corde et a reculé",
 "<b>Se nubla</b>Un techo no vendría mal": "<b>Ça se couvre</b>Un toit ne ferait pas de mal",
 "<b>Escampa</b>Huele a tierra": "<b>Ça s'éclaircit</b>Ça sent la terre",
-"Mi barco": "Mon navire"
+"Mi barco": "Mon navire",
+"Desmontar (mantener)": "Démonter (maintenir)",
+"<b>Desmontado</b>Has aprovechado la mitad": "<b>Démonté</b>Tu en as récupéré la moitié",
+"<b>Lanza</b>Has tallado otra igual": "<b>Lance</b>Tu en as taillé une autre pareille"
 };

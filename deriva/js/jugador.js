@@ -26,7 +26,9 @@
   };
   // la cámara: balanceo del paso, golpe al caer y temblores
   const e = new THREE.Euler(0, 0, 0, 'YXZ');
-  J.ojos = (cam, dt) => { const t = D.U.t.value, k = J.bob * (J.corre ? 1.5 : 1), b = Math.sin(J.fase * 2) * .022 * k, l = Math.cos(J.fase) * .018 * k; J.temblor = D.hacia(J.temblor, 0, 1.6, dt); const T = J.temblor; cam.position.set(J.x + Math.cos(J.yaw) * l, J.y + J.alto - dip + b + Math.sin(t * 1.4) * .006, J.z - Math.sin(J.yaw) * l); e.set(J.pitch + (Math.sin(t * 31) + Math.sin(t * 47)) * .012 * T, J.yaw + Math.sin(t * 37) * .014 * T, l * .25 + Math.sin(t * 29) * .018 * T + J.inclina); cam.quaternion.setFromEuler(e); };
+  // lo más alto que llega el agua alrededor de la cara, con la ola de ese instante
+  const sobre = M => { let m = -99; for (const [a, b] of [[0, 0], [.7, 0], [-.7, 0], [0, .7], [0, -.7]]) { const x = J.x + a, z = J.z + b, n = M.agua(x, z); m = Math.max(m, M.nombre === 'isla' && !n ? D.mar.altura(x, z) * (D.suave(0, 6.5, -M.T.alto(x, z)) * .92 + .08) : n); } return m; };
+  J.ojos = (cam, dt) => { const t = D.U.t.value, k = J.bob * (J.corre ? 1.5 : 1), b = Math.sin(J.fase * 2) * .022 * k, l = Math.cos(J.fase) * .018 * k; J.temblor = D.hacia(J.temblor, 0, 1.6, dt); const T = J.temblor; cam.position.set(J.x + Math.cos(J.yaw) * l, J.y + J.alto - dip + b + Math.sin(t * 1.4) * .006, J.z - Math.sin(J.yaw) * l); if (D.mundo && D.mundo.agua && J.hondo > .5) cam.position.y = Math.max(cam.position.y, sobre(D.mundo) + .3); /* los ojos siempre fuera del agua */ e.set(J.pitch + (Math.sin(t * 31) + Math.sin(t * 47)) * .012 * T, J.yaw + Math.sin(t * 37) * .014 * T, l * .25 + Math.sin(t * 29) * .018 * T + J.inclina); cam.quaternion.setFromEuler(e); };
   J.haciaDonde = (x, y, z) => { const dx = x - J.x, dz = z - J.z, dy = y - J.y - J.alto; return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) }; };
   J.gira = (x, y, z, k, dt) => { const d = J.haciaDonde(x, y, z); J.yaw += D.difAng(J.yaw, d.yaw) * (1 - Math.exp(-k * dt)); J.pitch = D.hacia(J.pitch, d.pitch, k, dt); };
 })();

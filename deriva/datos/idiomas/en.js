@@ -604,5 +604,8 @@
 "<b>Suenan las conchas</b>Alguien ha rozado la cuerda y se ha echado atrás": "<b>The shells rattle</b>Someone brushed the rope and backed away",
 "<b>Se nubla</b>Un techo no vendría mal": "<b>It clouds over</b>A roof would not hurt",
 "<b>Escampa</b>Huele a tierra": "<b>It clears up</b>It smells of earth",
-"Mi barco": "My ship"
+"Mi barco": "My ship",
+"Desmontar (mantener)": "Take it down (hold)",
+"<b>Desmontado</b>Has aprovechado la mitad": "<b>Taken down</b>You saved half of it",
+"<b>Lanza</b>Has tallado otra igual": "<b>Spear</b>You carved another just like it"
 };
