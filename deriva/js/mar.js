@@ -74,7 +74,7 @@
         float nf = 1. - exp(-fogDensity * fogDensity * d * d); vec3 vd = -V; vec3 fc = mix(fogColor + uNieSol * pow(max(dot(vd, dir), 0.), 7.), cieloBase(normalize(vec3(vd.x, .012, vd.z))), smoothstep(700., 2600., d)); c = mix(c, fc, max(nf, smoothstep(900., 3300., d)));
         gl_FragColor = vec4(c, a); }` });
     const o = new THREE.Mesh(geo, m); o.frustumCulled = false; o.renderOrder = 5;
-    o.paso = (cam, scene, luces) => { o.position.set(cam.x, 0, cam.z); u.ola.value = M.ola; u.emp.value = M.empuje(); u.vel.value = M.vel || 0; u.bio.value = M.bio; const q = D.cielo.act; u.prof.value.copy(q.prof); u.som.value.copy(q.som); u.ref.value = q.ref; u.fogColor.value.copy(scene.fog.color); u.fogDensity.value = scene.fog.density; if (luces) for (let i = 0; i < 4; i++) { const l = luces.focos[i]; if (l) { u.luzP.value[i].copy(l.position); u.luzC.value[i].copy(l.color).multiplyScalar(l.intensity * .12); } } };
+    o.paso = (cam, scene, luces) => { o.position.set(cam.x, 0, cam.z); u.ola.value = M.ola; u.emp.value = M.empuje(); u.vel.value = M.vel || 0; u.bio.value = M.bio; const q = D.cielo.act; u.prof.value.copy(q.prof).multiplyScalar(1 - .88 * (M.tinta || 0)); u.som.value.copy(q.som).multiplyScalar(1 - .82 * (M.tinta || 0)); u.ref.value = q.ref; u.fogColor.value.copy(scene.fog.color); u.fogDensity.value = scene.fog.density; if (luces) for (let i = 0; i < 4; i++) { const l = luces.focos[i]; if (l) { u.luzP.value[i].copy(l.position); const lu = luces.asig[i]; u.luzC.value[i].copy(l.color).multiplyScalar(lu && lu.dentro ? 0 : l.intensity * .12 * (q.luna > .5 ? 1 : D.suave(14, 0, q.el) * .5)); } } };
     return o;
   };
 
