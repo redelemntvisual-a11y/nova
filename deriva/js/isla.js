@@ -128,7 +128,7 @@
     W.pared = (x0, z0, x1, z1, g = .5) => { const l = hip(x1 - x0, z1 - z0), n = Math.ceil(l / (g * .8)); for (let i = 0; i <= n; i++) W.palo(D.mez(x0, x1, i / n), D.mez(z0, z1, i / n), g).t = 'piedra'; };
     const [qx, qz] = LUG.cueva, PUERTA = Math.atan2(.77, .64);
     W.alto = (x, z, y) => { const h = T.alto(x, z); if (W.puente && y !== undefined) { const p = W.puente(x, z); if (p > h && y > p - .9) return p; } return h; }; W.agua = (x, z) => lejos(x, z, 'laguna') < 17 ? 4 : 0;
-    W.choca = (x, z, y) => { if (W.puente && Math.abs(W.puente(x, z) - y) < .7) return W.tronco(x, z, .22, y + .3); const h = T.alto(x, z); if (h < -1.3 || h > y + 1.1 || T.cuesta(x, z) > 1.15) return true; const d = hip(x - qx, z - qz); if (d > 4.9 && d < 7.7 && Math.abs(D.difAng(Math.atan2(z - qz, x - qx), PUERTA)) > (d < 6 ? .3 : .36)) return true; return W.tronco(x, z, .3, y + .3); };
+    W.choca = (x, z, y) => { if (W.puente && Math.abs(W.puente(x, z) - y) < .7) return W.tronco(x, z, .22, y + .3); const h = T.alto(x, z); if (h < (W.tope ?? -4.6) || h > y + 1.1 || y < h + .5 && T.cuesta(x, z) > 1.15) return true; if (hip(x, z) > 232 || W.buque && W.buque(x, z, y)) return true; const d = hip(x - qx, z - qz); if (d > 4.9 && d < 7.7 && Math.abs(D.difAng(Math.atan2(z - qz, x - qx), PUERTA)) > (d < 6 ? .3 : .36)) return true; return W.tronco(x, z, .3, y + .3); };
     W.sup = () => { const { x, z, y } = D.jugador, a = W.agua(x, z); return y < a - .06 ? 'agua' : hip(x - qx, z - qz) < 7 ? 'piedra' : y < 2.1 && a === 0 ? 'arena' : senda(x, z) < 2 ? 'tierra' : 'hojas'; };
 
     // ---- vegetación por cuadros ----

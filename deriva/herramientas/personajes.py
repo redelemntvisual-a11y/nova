@@ -124,8 +124,8 @@ def sombrea(ms, fuerza=.62, tinte=(.30, .17, .14)):
 
 # ---------- cara: ojos y lamina ----------
 def globo(c, r, iris, lado, mira=(0, -.02, 1), kiris=.62):
-    a = np.r_[0, .1, .19, .2, .32, .44, kiris - .03, kiris, kiris + .05, .8, 1.05, 1.35, 1.75]; p = [(np.sin(x) * r, np.cos(x) * r) for x in a]; m = torno(p, 20, mira); an = np.repeat(a, 20); y = (m.v[:, 1]) / r
-    ir = rgb(iris); col = np.where((an < .195)[:, None], [.03, .02, .02], ir * (np.clip(1.5 - y * 2.0, .8, 2.1))[:, None]); col = np.where((an > kiris - .04)[:, None], ir * .3, col); col = np.where((an > kiris + .02)[:, None], [1, .985, .96], col); m.tinta(col, .6); m.v += c
+    a = np.r_[0, .16, .265, .275, .36, .46, kiris - .03, kiris, kiris + .05, .8, 1.05, 1.35, 1.75]; p = [(np.sin(x) * r, np.cos(x) * r) for x in a]; m = torno(p, 20, mira); an = np.repeat(a, 20); y = (m.v[:, 1]) / r
+    ir = rgb(iris); col = np.where((an < .27)[:, None], [.03, .02, .02], ir * (np.clip(1.5 - y * 2.0, .8, 2.1) * .4)[:, None]); col = np.where((an > kiris - .04)[:, None], ir * .3, col); col = np.where((an > kiris + .02)[:, None], [1, .985, .96], col); m.tinta(col, .6); m.v += c
     z = uni(np.array(mira, float)); X = ejes(z); b = torno([(0, .0006), (r * .1, 0)], 10, z); b.tinta([1, 1, 1], 1); q = .27; b.v += c + X @ np.array([-.11 * r / .5 * .5 * 1.6, r * .2, 0]) + z * r * np.cos(q) * 1.005; return [m, b]
 class Lamina:
     """dibujo desplegado alrededor de la cabeza: ancho = giro, alto = altura"""

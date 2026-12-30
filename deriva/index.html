@@ -12,21 +12,21 @@
 <body>
 <canvas id="lienzo" tabindex="0"></canvas>
 <div id="ui"></div>
-<div id="tactil"><div class="palo"><i></i></div><button data-b="e">Usar</button><button data-b="usa">Mano</button><button data-b="salta">Salto</button><button data-b="rueda">Morral</button><button data-b="pausa">II</button></div>
+<div id="tactil"><div class="palo"><i></i></div><button data-b="e">Usar</button><button data-b="usa">Mano</button><button data-b="salta">Salto</button><button data-b="baja">Bajar</button><button data-b="rueda">Morral</button><button data-b="pausa">II</button></div>
 
 <section id="menu" class="menu">
   <h1>Deriva</h1>
   <p class="lema">Un cartógrafo, un hueco en el mapa y una isla que no quiere ser encontrada.</p>
   <nav><button id="continuar" hidden>Continuar</button><button id="nueva">Empezar la travesía</button><button id="explorar">Exploración</button><button id="ajustar">Ajustes</button></nav>
   <p class="lenguas" aria-label="Idioma"></p>
-  <p class="mandos solo-tecla"><b>WASD</b><span>caminar</span> <b>Ratón</b><span>mirar</span> <b>E</b><span>usar</span> <b>Shift</b><span>correr</span> <b>Espacio</b><span>saltar</span> <b>Tab o Q</b><span>abrir el morral</span> <b>Clic</b><span>usar lo que llevas en la mano</span></p>
+  <p class="mandos solo-tecla"><b>WASD</b><span>caminar</span> <b>Ratón</b><span>mirar</span> <b>E</b><span>usar</span> <b>Shift</b><span>correr o nadar deprisa</span> <b>Espacio</b><span>saltar</span> <b>C</b><span>bucear</span> <b>Tab o Q</b><span>abrir el morral</span> <b>Clic</b><span>usar lo que llevas en la mano</span></p>
   <p class="mandos solo-tactil">Palo de la izquierda para andar. Arrastra a la derecha para mirar.</p>
 </section>
 <section id="pausa" class="menu">
   <h1 style="font-size:clamp(48px,10vh,96px)">En calma</h1>
   <p class="lema" id="obj-pausa"></p>
   <nav><button id="sigue">Seguir</button><button id="ajustar2">Ajustes</button><button id="almenu">Volver al inicio</button></nav>
-  <p class="mandos solo-tecla"><b>WASD</b><span>caminar</span> <b>E</b><span>usar</span> <b>Shift</b><span>correr</span> <b>Espacio</b><span>saltar</span> <b>Tab o Q</b><span>abrir el morral</span> <b>Clic</b><span>usar lo que llevas en la mano</span></p>
+  <p class="mandos solo-tecla"><b>WASD</b><span>caminar</span> <b>E</b><span>usar</span> <b>Shift</b><span>correr o nadar deprisa</span> <b>Espacio</b><span>saltar</span> <b>C</b><span>bucear</span> <b>Tab o Q</b><span>abrir el morral</span> <b>Clic</b><span>usar lo que llevas en la mano</span></p>
   <p class="mandos">La partida se guarda sola en cada capítulo.</p>
 </section>
 <section id="ajustes" class="menu">
@@ -93,6 +93,7 @@
 <script src="js/guia.js"></script>
 <script src="js/refugio.js"></script>
 <script src="js/aparejo.js"></script>
+<script src="js/buceo.js"></script>
 <script src="js/libre.js"></script>
 <script>DERIVA.juego.arranca();</script>
 </body>

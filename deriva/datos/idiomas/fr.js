@@ -607,5 +607,15 @@
 "Mi barco": "Mon navire",
 "Desmontar (mantener)": "Démonter (maintenir)",
 "<b>Desmontado</b>Has aprovechado la mitad": "<b>Démonté</b>Tu en as récupéré la moitié",
-"<b>Lanza</b>Has tallado otra igual": "<b>Lance</b>Tu en as taillé une autre pareille"
+"<b>Lanza</b>Has tallado otra igual": "<b>Lance</b>Tu en as taillé une autre pareille",
+"<b>Amaina</b>Ni una gota en la bodega. Buen barco": "<b>Ça se calme</b>Pas une goutte dans la cale. Bon bateau",
+"Trepar a La Esperanza": "Grimper à bord de La Esperanza",
+"<b>Un golpe de mar</b>La ola te devuelve a cubierta": "<b>Un coup de mer</b>La vague te ramène sur le pont",
+"Trepar por la red": "Grimper au filet",
+"correr o nadar deprisa": "courir ou nager vite",
+"bucear": "plonger",
+"Bajar": "Descendre",
+"<b>Al agua</b>Palo a fondo: nadar deprisa. Bajar y Salto: hundirte y subir": "<b>À l’eau</b>Manche à fond : nager vite. Descendre et Saut : plonger et remonter",
+"<b>Al agua</b>Mayús: nadar deprisa. C: bucear. Espacio: subir": "<b>À l’eau</b>Maj : nager vite. C : plonger. Espace : remonter",
+"<b>Sin aire</b>Sube a respirar": "<b>Plus d’air</b>Remonte respirer"
 };

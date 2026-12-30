@@ -607,5 +607,15 @@
 "Mi barco": "My ship",
 "Desmontar (mantener)": "Take it down (hold)",
 "<b>Desmontado</b>Has aprovechado la mitad": "<b>Taken down</b>You saved half of it",
-"<b>Lanza</b>Has tallado otra igual": "<b>Spear</b>You carved another just like it"
+"<b>Lanza</b>Has tallado otra igual": "<b>Spear</b>You carved another just like it",
+"<b>Amaina</b>Ni una gota en la bodega. Buen barco": "<b>The storm eases</b>Not a drop in the hold. Good ship",
+"Trepar a La Esperanza": "Climb aboard La Esperanza",
+"<b>Un golpe de mar</b>La ola te devuelve a cubierta": "<b>A heavy sea</b>The wave throws you back on deck",
+"Trepar por la red": "Climb the net",
+"correr o nadar deprisa": "run or swim fast",
+"bucear": "dive",
+"Bajar": "Down",
+"<b>Al agua</b>Palo a fondo: nadar deprisa. Bajar y Salto: hundirte y subir": "<b>Overboard</b>Push the stick fully to swim fast. Down and Jump: sink and rise",
+"<b>Al agua</b>Mayús: nadar deprisa. C: bucear. Espacio: subir": "<b>Overboard</b>Shift: swim fast. C: dive. Space: rise",
+"<b>Sin aire</b>Sube a respirar": "<b>Out of air</b>Come up to breathe"
 };

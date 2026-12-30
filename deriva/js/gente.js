@@ -32,7 +32,12 @@
     return P; };
   const lanzaDe = cuerpo => { const g = new THREE.Group(), o = new THREE.Mesh(geometria(cuerpo, 'lanza'), pintado('ropa')); o.castShadow = o.receiveShadow = true; g.add(o); return g; };
   // puño: las palmas miran al muslo; los dedos se cierran girando hacia dentro
-  const dedos = (H, s, k, pulgar = k) => { const q = s === 'r' ? 1 : -1; for (const f of ['index', 'middle', 'ring', 'pinky']) { H[`${f}_01_${s}`].rotation.z = q * k * 1.15; H[`${f}_02_${s}`].rotation.z = q * k * 1.45; H[`${f}_03_${s}`].rotation.z = q * k * .9; } H['thumb_01_' + s].rotation.set(.1 * pulgar, 0, q * pulgar * .55); H['thumb_02_' + s].rotation.set(.35 * pulgar, 0, q * pulgar * .5); H['thumb_03_' + s].rotation.set(.3 * pulgar, 0, q * pulgar * .5); };
+  // pulgar: tres huesos hacia los que mirar en cada gesto. suelto: caído junto al índice; puño: cruza por encima de los dedos; canto: monta sobre el borde de algo plano
+  const PUL0 = [[.031, -.0124, .018], [.0268, -.03, .023], [.0268, -.03, .023]].map(v => D.v3(...v).normalize()), PUL = { suelto: [[.42, -.8, .42], [.2, -.95, .22], [.12, -.98, .1]], puno: [[.72, -.42, .55], [.62, -.72, .3], [.1, -.92, -.38]], canto: [[.62, -.3, .72], [.86, -.5, .06], [.35, -.62, -.7]] }; for (const k in PUL) PUL[k] = PUL[k].map(v => D.v3(...v).normalize());
+  const pa_ = D.v3(), pb_ = D.v3(), pq_ = new THREE.Quaternion(), pr_ = new THREE.Quaternion();
+  const FLOJO = { index: .72, middle: .95, ring: 1.12, pinky: 1.2 }, ABRE = { index: .06, middle: .015, ring: -.03, pinky: -.08 };
+  const dedos = (H, s, k, pulgar = k, canto = 0) => { const q = s === 'r' ? 1 : -1, l = 1 - D.suave(.55, .95, k); for (const f in FLOJO) { const e = k * D.mez(1, FLOJO[f], l); H[`${f}_01_${s}`].rotation.set(-ABRE[f] * l, 0, q * e * 1.15); H[`${f}_02_${s}`].rotation.z = q * e * 1.45; H[`${f}_03_${s}`].rotation.z = q * e * .9; }
+    const u = D.suave(.1, .8, pulgar); pr_.identity(); for (let i = 0; i < 3; i++) { pa_.copy(PUL.suelto[i]).lerp(PUL.puno[i], u).lerp(PUL.canto[i], canto).normalize(); pa_.x *= q; pb_.copy(PUL0[i]); pb_.x *= q; pq_.setFromUnitVectors(pb_, pa_); const b = H[`thumb_0${i + 1}_${s}`]; b.quaternion.copy(pr_.invert()).multiply(pq_); pr_.copy(pq_); } };
   D.dedos = dedos;
 
   // ---------- posturas ----------
@@ -52,7 +57,7 @@
   // mancha suave bajo los pies: sin ella parecen flotar
   let gs, ms; const gSombra = () => gs = gs || new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2), mSombra = () => ms = ms || new THREE.MeshBasicMaterial({ map: D.tHalo, color: 0x000000, transparent: true, opacity: .62, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   D.Persona = class {
-    constructor(tipo, padre) { Object.assign(this, crea(tipo)); this.tipo = tipo; this.pose = 'quieta'; this.fase = Math.random() * 9; this.vel = 0; this.mira = null; this.habla = 0; this.yaw = 0; this.pos = this.g.position; this.y0 = this.H.pelvis.position.y; this.parp = 2; padre.add(this.g); { const b = this.pie = new THREE.Mesh(gSombra(), mSombra()); b.position.y = .035; b.renderOrder = 1; this.g.add(b); } dedos(this.H, 'l', .22, .1); dedos(this.H, 'r', .22, .1); }
+    constructor(tipo, padre) { Object.assign(this, crea(tipo)); this.tipo = tipo; this.pose = 'quieta'; this.fase = Math.random() * 9; this.vel = 0; this.mira = null; this.habla = 0; this.yaw = 0; this.pos = this.g.position; this.y0 = this.H.pelvis.position.y; this.parp = 2; this.base0 = this.g.children[0].position.y; padre.add(this.g); { const b = this.pie = new THREE.Mesh(gSombra(), mSombra()); b.position.y = .035; b.renderOrder = 1; this.g.add(b); } dedos(this.H, 'l', .26, 0); dedos(this.H, 'r', .26, 0); }
     paso(dt) {
       const p = POSE[this.tipo === 'elena' && this.pose === 'vara' ? 'espada' : this.pose] || POSE.quieta, H = this.H, t = U.t.value, q = {}, v = this.vel, an = D.lim(v / 1.2), co = D.suave(2.2, 3.6, v), am = an * D.mez(.42, .85, co); this.fase += dt * D.mez(4.6, 9.5, co) * (an > .05 ? D.mez(.7, 1, an) : 0);
       const s = Math.sin(this.fase), c = Math.cos(this.fase); const re = Math.sin(t * 1.5 + this.yaw) * .012, k = D.mez(6, 13, an);
@@ -63,6 +68,7 @@
       if (this.mira) { const o = this.pos, dy = D.difAng(this.g.rotation.y, Math.atan2(this.mira.x - o.x, this.mira.z - o.z)), y = D.lim(dy, -1.1, 1.1), al = o.y + (this.tipo === 'elena' ? 1.48 : 1.6) + (p.y || 0) * .9, ps = D.lim(-Math.atan2(this.mira.y - al, Math.hypot(this.mira.x - o.x, this.mira.z - o.z)), -.5, .5); if (Math.abs(dy) < 2) { suma('neck_01', ps * .4, y * .4); suma('head', ps * .6, y * .5); suma('spine_03', 0, y * .15); } }
       for (const n in q) { const r = H[n].rotation, a = q[n]; r.x = D.hacia(r.x, a[0], k, dt); r.y = D.hacia(r.y, a[1], k, dt); r.z = D.hacia(r.z, a[2], k, dt); }
       const yb = this.y0 + (p.y || 0) * (1 - an) + an * (Math.abs(c) - .6) * .035 * (1 + co); H.pelvis.position.y = D.hacia(H.pelvis.position.y, yb, k, dt);
+      if (an > .05) { let lo = 9; H.pelvis.updateWorldMatrix(true, true); for (const s of 'lr') for (const z of [-.055, .2]) lo = Math.min(lo, pa_.set(0, -this.mun['foot_' + s].y, z).applyMatrix4(H['foot_' + s].matrixWorld).y - this.g.position.y); this.apoyo = D.hacia(this.apoyo || 0, D.lim(-lo + (this.apoyo || 0), -.2, .2), 45, dt); } else this.apoyo = D.hacia(this.apoyo || 0, 0, 10, dt); this.g.children[0].position.y = this.base0 + this.apoyo; // el pie más bajo pisa el suelo
       this.g.rotation.y += D.difAng(this.g.rotation.y, this.yaw) * (1 - Math.exp(-7 * dt));
       if (this.vara) this.vara.visible = this.pose === 'vara' || this.pose === 'guardia' || this.pose === 'acecho' || this.pose === 'cubre'; if (this.extra) this.extra(dt);
     }
@@ -77,7 +83,7 @@
 
   // la lanza se sostiene de pie aunque la mano gire
   const derecha = (P, inc, l, largo) => { const q = new THREE.Quaternion(), e = new THREE.Quaternion(), u = new THREE.Euler(0, 0, 0, 'YXZ'), w = D.v3(); return () => { if (!P.vara.visible) return; P.H.hand_r.getWorldQuaternion(q).invert(); u.set(inc, P.g.rotation.y, 0); P.vara.quaternion.copy(q).multiply(e.setFromEuler(u)); if (!largo) return; P.vara.getWorldPosition(w); l.position.y = D.hacia(l.position.y, P.pose === 'acecho' ? .1 : largo / 2 + (P.g.position.y - w.y) / P.g.scale.y, 9, 1 / 60); }; };
-  const armada = (tipo, padre, largo, inc) => { const P = new D.Persona(tipo, padre), l = lanzaDe(tipo); l.position.y = largo ? -.2 : 0; P.vara = enMano(P, 'r', l, 0); dedos(P.H, 'r', .85, .7); P.extra = derecha(P, inc, l, largo); return P; };
+  const armada = (tipo, padre, largo, inc) => { const P = new D.Persona(tipo, padre), l = lanzaDe(tipo); l.position.y = largo ? -.2 : 0; P.vara = enMano(P, 'r', l, 0); dedos(P.H, 'r', .95, 1); P.extra = derecha(P, inc, l, largo); return P; };
   // Elena lleva la espada en la mano o, si no la usa, en su vaina
   D.creaElena = padre => { const P = armada('elena', padre, 0, 1.95), f = J.cuerpos.elena.funda, o = lanzaDe('elena'), m = f.m, b = P.mun.pelvis; o.matrixAutoUpdate = false; o.matrix.set(m[0][0], m[0][1], m[0][2], f.p[0] - b.x, m[1][0], m[1][1], m[1][2], f.p[1] - b.y, m[2][0], m[2][1], m[2][2], f.p[2] - b.z, 0, 0, 0, 1); P.H.pelvis.add(o);
     { // la lanza a la espalda y, al cinto, una daga de hueso

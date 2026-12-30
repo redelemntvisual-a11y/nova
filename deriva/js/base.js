@@ -29,7 +29,7 @@
   D.segun = (a, m, b) => D.alta ? a : D.baja ? b : m;
 
   // ---------- valores compartidos por todos los sombreadores ----------
-  D.U = {
+  D.U = { bodega: { value: 0 },
     t: { value: 0 }, viento: { value: 1 }, humedad: { value: 0 },
     solDir: { value: D.v3(0, 1, 0) }, solVista: { value: D.v3(0, 1, 0) }, solCol: { value: D.col(0) }, contra: { value: .3 },
     nieblaSol: { value: D.col(0) }, lluvia: { value: 0 }, cieloA: { value: D.col(0) }, cieloB: { value: D.col(0) }, esc: { value: 600 }, camPos: { value: D.v3() },

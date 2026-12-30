@@ -44,12 +44,12 @@
     if (B.dist < 640 && !L.fondea && !W.cal && !B.tormenta) { L.fondea = true; UI.nota('<b>La isla</b>Hay fondo. Acércate a la escala de cualquier banda para bajar al bote', 7); A.campana(); D.objetivo('Baja al bote por la escala de la borda'); } else if (B.dist > 900) L.fondea = false;
     if (!L.vista && B.dist < 2100) { L.vista = true; UI.nota('<b>Tierra</b>Una costa que no sale en ninguna carta'); }
   };
-  // con sorpresas: el megalodón ronda, estalla una tormenta que abre vías y, una vez por travesía, sube el kraken
+  // con sorpresas: el megalodón ronda, estalla una tormenta y, una vez por travesía, sube el kraken
   const sorpresas = async dt => {
     const W = D.mundos.barco, B = D.B; if (!L.sor || L.ocup || W.nada || B.dist < 800 || D.modo && !B.gobierna) return; if ((L.te -= dt) > 0) return; L.ocup = true; const e = L.ne++ % 3;
     if (e === 0) { W.fauna.mega.t = 0; L.te = 55; } else if (e === 1) await temporal(W); else { await D.calamar(W); B.sinTimon = false; hora(3); L.te = 160; } L.ocup = false;
   };
-  const temporal = async W => { const B = D.B; B.tormenta = false; const h = L.h; D.cielo.pon('tormenta', 9); L.th = -200; A.pon('tormenta'); A.nivel('lluvia', .4, 5); D.anima(8, k => { D.cielo.lluvia = k; D.mar.ola = 1 + k * .75; }); D.cielo.tormenta = true; D.cielo.alRayo = k => A.trueno(k); UI.nota('<b>Temporal</b>Recoge trapo y mantén la proa a la mar'); await D.dormir(16); W.brecha(); J.temblor = 2; await D.dormir(26); W.brecha(); await D.dormir(24); D.cielo.tormenta = false; D.anima(8, k => { D.cielo.lluvia = 1 - k; D.mar.ola = 1.75 - .75 * k; }); A.nivel('lluvia', 0, 5); A.pon('mar'); hora(h, 10); UI.nota('<b>Amaina</b>Mira la bodega: puede quedar agua que achicar'); L.te = 120; };
+  const temporal = async W => { const B = D.B; B.tormenta = false; const h = L.h; D.cielo.pon('tormenta', 9); L.th = -200; A.pon('tormenta'); A.nivel('lluvia', .4, 5); D.anima(8, k => { D.cielo.lluvia = k; D.mar.ola = 1 + k * .75; }); D.cielo.tormenta = true; D.cielo.alRayo = k => A.trueno(k); UI.nota('<b>Temporal</b>Recoge trapo y mantén la proa a la mar'); await D.dormir(16); J.temblor = 2; A.golpe(); A.crujido(1); await D.dormir(26); J.temblor = 2; A.golpe(); A.crujido(1); await D.dormir(24); D.cielo.tormenta = false; D.anima(8, k => { D.cielo.lluvia = 1 - k; D.mar.ola = 1.75 - .75 * k; }); A.nivel('lluvia', 0, 5); A.pon('mar'); hora(h, 10); UI.nota('<b>Amaina</b>Ni una gota en la bodega. Buen barco'); L.te = 120; };
 
   // ---- en tierra ----
   const isla = W => {
@@ -58,6 +58,9 @@
     for (const f of [o.fPlaya, o.fCueva]) { const p = f.sitio.clone().add(v3(0, .4, 0)); D.cosa(W, { p, r: 2.9, an: .6, t: () => f.on ? 'Sentarte junto al fuego' : 'Encender la hoguera', f: async () => { if (!f.on) { f.on = 1; A.llama(); return; } const a = Math.atan2(J.x - f.sitio.x, J.z - f.sitio.z), x = f.sitio.x + Math.sin(a) * 1.9, z = f.sitio.z + Math.cos(a) * 1.9; if (!await L.pregunta('Quedarte mirando el fuego')) sentado(x, z, a, 'Levantarte'); } }); }
     D.cosa(W, { p: v3(o.asiento.x, W.T.alto(o.asiento.x, o.asiento.z) + .5, o.asiento.z), r: 2.4, an: .5, t: 'Sentarte frente a la cascada', f: () => sentado(o.asiento.x, o.asiento.z, Math.atan2(o.asiento.x - 56, o.asiento.z + 12), 'Levantarte') });
     o.pebetero.forEach(f => D.cosa(W, { p: f.g.position, r: 3, an: .75, t: () => f.on ? 'Apagar el pebetero' : 'Prender el pebetero', f: () => { f.on = f.on ? 0 : 1; f.on ? A.llama() : A.apaga(); } }));
+    // el galeón fondeado: se llega a nado y se trepa por la red
+    W.tope = -99; const q = v3(), casco = (x, z) => { const a = D.mundos.barco.g; return L.casco ? q.set(x, 0, z).sub(a.position).applyAxisAngle(v3(0, 1, 0), -a.rotation.y) : null; }; W.buque = (x, z, y) => { const p = casco(x, z); return !!p && y > -6.5 && Math.abs(p.z) < 14.4 && Math.abs(p.x) < D.barcoForma.costado(D.lim(y - 1, -4.8, 0), D.lim(p.z, -13.5, 13.5)) + .4; };
+    D.cosa(W, { p: () => { const p = casco(J.x, J.z), a = D.mundos.barco.g; if (!p) return v3(0, -99, 0); return v3((Math.sign(p.x) || 1) * 4, 0, D.lim(p.z, -11, 11)).applyAxisAngle(v3(0, 1, 0), a.rotation.y).add(a.position).setY(J.y + J.alto); }, r: 4.5, an: -1, t: 'Trepar a La Esperanza', si: () => !!L.casco && J.nado, f: () => alBarco() });
     D.cosa(W, { p: o.puerta, t: 'Entrar en el templo', r: 4.6, an: .55, f: alTemplo });
   };
   // el templo, con su puzle entero y el tesoro
@@ -67,12 +70,12 @@
     D.hasta(() => W.hecho).then(async () => { await D.abreTemplo(W); W.velas.forEach(f => { f.on = 1; }); O.da('astrolabio'); UI.nota('<b>Morral</b>Recuperas el astrolabio. La losa del norte ha bajado'); });
     D.cosa(W, { p: W.corona.position, r: 3.4, an: .5, t: () => L.corona ? 'Devolver la Corona a su altar' : 'Coger la Corona de la Marea', si: () => W.seco >= 1, f: () => { L.corona = !L.corona; W.corona.visible = !L.corona; A.monedas(); A.encaja(); A.acorde('Bb'); W.rota = 4; A.engranaje(3); J.temblor = .5; calma(); UI.nota(L.corona ? '<b>La Corona de la Marea</b>Mientras la lleves, nada del fondo te tocará, y de noche el mar arde en azul' : '<b>La Corona</b>El mar vuelve a ser de quien vive en él', 7); } });
   };
-  const calma = () => { const c = !L.sor || L.corona; D.sinTiburon = c; for (const n of ['barco', 'isla']) { const f = D.mundos[n].fauna; f.sinMega = c; f.embiste = f.rompe = !c; } };
+  const calma = () => { const c = !L.sor || L.corona; D.sinTiburon = c; for (const n of ['barco', 'isla']) { const f = D.mundos[n].fauna; f.sinMega = c; f.embiste = !c; } };
 
   // con sorpresas, de noche hay ojos entre los árboles
   const sombras = dt => { const W = D.mundos.isla, no = L.sor && L.h >= 4; if (no && !L.ac) { L.ac = new D.Acecho(W, 4, { rmin: 10, rmax: 20 }); L.ac.golpe = D.isla2.golpe; D.isla2.ac = L.ac; } if (!L.ac) return; L.ac.on = no && D.costa(J.x, J.z) > 12; L.ac.paso(dt); if (!no && !L.ac.L.some(g => g.g.visible)) { A.silencio(false); L.ac.quita(); L.ac = null; } };
 
-  L.fin = () => { L.ac = null; A.silencio(false); vuelveCasco(); if (!L.on) return; L.on = false; if (agL) { agL = 0; D.cielo.lluvia = 0; } agOn = false; agT = 150; D.tick = null; D.navega = null; D.mundos.barco.duerme = null; D.sinFieras = D.sinTiburon = false; for (const n of ['barco', 'isla']) { const f = D.mundos[n].fauna; f.sinMega = f.embiste = f.rompe = false; } if (L.isl) L.isl.forEach(o => { o.visible = false; }); };
+  L.fin = () => { L.ac = null; A.silencio(false); vuelveCasco(); if (!L.on) return; L.on = false; { const W = D.mundos.isla; W.tope = undefined; W.buque = null; } if (agL) { agL = 0; D.cielo.lluvia = 0; } agOn = false; agT = 150; D.tick = null; D.navega = null; D.mundos.barco.duerme = null; D.sinFieras = D.sinTiburon = false; for (const n of ['barco', 'isla']) { const f = D.mundos[n].fauna; f.sinMega = f.embiste = false; } if (L.isl) L.isl.forEach(o => { o.visible = false; }); };
   D.fases.libre = async () => {
     Object.assign(L, { on: true, px: -2700, pz: 1500, h: 2, th: 0, te: 40, ne: 0, ocup: false, sor: false, corona: false, fondea: false, vista: false, piso: false, toca: '' }); D.B.rumbo = -.75; D.B.velas = D.B.izado = 0;
     D.navega = { enMapa: () => [930 + L.px * PX, 300 + L.pz * PX] }; D.destino = () => D.mundo.nombre === 'barco' ? { x: -L.px, z: -L.pz } : { x: D.LUG.templo[0], z: D.LUG.templo[1] };
