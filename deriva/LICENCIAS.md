@@ -3,7 +3,7 @@
 | Qué | De dónde | Licencia |
 |---|---|---|
 | Motor de dibujo (`lib/`) | three.js r160, three.js authors | MIT |
-| Fotos de madera, piedra, tierra, hierba, corteza y tela (`datos/texturas.js`) | Poly Haven y ambientCG | CC0 1.0 |
+| Fotos de madera, piedra, tierra, hierba, corteza, tela y cuero, con su relieve (`datos/texturas.js`) | Poly Haven y ambientCG | CC0 1.0 |
 | Ramas y matas, láminas `hojas` y `mata` (`datos/texturas.js`) | EZ-Tree, retocadas | MIT, Copyright (c) 2024 Daniel Greenheck |
 | Malla y esqueleto de partida de los personajes (`datos/gente.js`) | MakeHuman | CC0 1.0 |
 | Letra IM Fell English (`datos/letra.css`) | Igino Marini | SIL Open Font License 1.1 |

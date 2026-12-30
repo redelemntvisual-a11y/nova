@@ -5,7 +5,7 @@
 (() => {
   const D = window.DERIVA, U = D.U, L = D.Luz = {};
   // cuánta niebla con cuerpo hay a cada hora: densidad por metro, luz del astro, luz de las lumbres
-  L.AIRE = { tarde: [.006, .5, 1], ocaso: [.008, .6, 1], noche: [.013, 1.3, 1.1], amanecer: [.013, .8, 1], dia: [.004, .3, .6], selva: [.0095, 1.05, .8], crepusculo: [.012, .8, 1], tormenta: [.02, 1, 1.2], asedio: [.016, 1.2, 1.1], final: [.009, .6, 1], templo: [.03, 0, 1.3] };
+  L.AIRE = { tarde: [.0028, .5, 1], ocaso: [.0034, .55, 1], noche: [.013, 1.3, 1.1], amanecer: [.006, .7, 1], dia: [.004, .3, .6], selva: [.0095, 1.05, .8], crepusculo: [.012, .8, 1], tormenta: [.02, 1, 1.2], asedio: [.016, 1.2, 1.1], final: [.0042, .55, 1], templo: [.03, 0, 1.3] };
   const nada = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); nada.needsUpdate = true;
   L.prev = { uPrev: { value: nada }, uPrevVP: { value: new THREE.Matrix4() }, uHayPrev: { value: 0 } };
   const NR = D.segun(20, 11, 0);
