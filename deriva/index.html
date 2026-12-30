@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>DERIVA</title>
+<meta name="description" content="Aventura en primera persona: un cartógrafo, una isla que no sale en los mapas y quienes la guardan.">
+<meta name="claude:search" content="DERIVA juego 3D navegador aventura isla galeón primera persona">
+<link rel="stylesheet" href="datos/letra.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="lienzo" tabindex="0"></canvas>
+<div id="ui"></div>
+<div id="tactil"><div class="palo"><i></i></div><button data-b="e">Usar</button><button data-b="usa">Mano</button><button data-b="salta">Salto</button><button data-b="rueda">Morral</button><button data-b="pausa">II</button></div>
+
+<section id="menu" class="menu">
+  <h1>Deriva</h1>
+  <p class="lema">Un cartógrafo, un hueco en el mapa y una isla que no quiere ser encontrada.</p>
+  <nav><button id="continuar" hidden>Continuar</button><button id="nueva">Empezar la travesía</button><button id="ajustar">Ajustes</button></nav>
+  <p class="mandos"><b>WASD</b>caminar &ensp;<b>Ratón</b>mirar &ensp;<b>E</b>usar &ensp;<b>Shift</b>correr &ensp;<b>Espacio</b>saltar<br><b>Tab o Q</b>mantener para abrir el morral &ensp;<b>Clic</b>usar lo que llevas en la mano</p>
+</section>
+<section id="pausa" class="menu">
+  <h1 style="font-size:clamp(48px,10vh,96px)">En calma</h1>
+  <p class="lema" id="obj-pausa"></p>
+  <nav><button id="sigue">Seguir</button><button id="ajustar2">Ajustes</button><button id="almenu">Volver al inicio</button></nav>
+  <p class="mandos"><b>WASD</b>caminar &ensp;<b>E</b>usar &ensp;<b>Shift</b>correr &ensp;<b>Espacio</b>saltar &ensp;<b>Tab o Q</b>morral &ensp;<b>Clic</b>usar la mano. La partida se guarda sola en cada capítulo.</p>
+</section>
+<section id="ajustes" class="menu">
+  <h1 style="font-size:clamp(44px,9vh,84px);margin-bottom:4vh">Ajustes</h1>
+  <div class="ajuste">
+    <span>Imagen</span><div class="ops" data-aj="calidad"><button data-v="alta">Alta</button><button data-v="media">Media</button><button data-v="baja">Ligera</button></div>
+    <span>Volumen</span><input type="range" min="0" max="1" step=".05" data-rango="volumen" aria-label="Volumen">
+    <span>Ratón</span><input type="range" min=".3" max="2.4" step=".1" data-rango="sensibilidad" aria-label="Sensibilidad del ratón">
+    <span>Voz en off</span><div class="ops" data-aj="voz"><button data-v="true">Leída por el navegador</button><button data-v="false">Solo subtítulos</button></div>
+  </div>
+  <nav><button id="recarga" hidden>Recargar para cambiar la imagen</button><button id="volver">Volver</button></nav>
+</section>
+<section id="creditos" class="menu"><div>
+  <h2>Deriva</h2>
+  <h3>Mateo Valenzuela</h3><p>cartógrafo, después náufrago, después vecino</p>
+  <h3>Elena</h3><p>la que sabía leer la marea</p>
+  <h3>Los Guardianes de la Marea</h3><p>que nunca fueron el peligro</p>
+  <h3>Música y sonido</h3><p>Generados nota a nota mientras juegas. No hay ninguna grabación.</p>
+  <h3>Motor de dibujo</h3><p>three.js</p>
+  <h3>Cuerpos y ropa</h3><p>MakeHuman, dominio público</p>
+  <h3>Maderas, piedras y hojas</h3><p>Poly Haven, ambientCG y EZ-Tree</p>
+  <h3>Letra</h3><p>IM Fell English, de Igino Marini</p>
+  <h3>&nbsp;</h3><p><i>Hay lugares que solo existen mientras nadie los dibuja.</i></p>
+</div><button id="saltar">Volver al inicio</button></section>
+<section id="carga" class="menu ve"><p>Desplegando las cartas</p><i></i></section>
+
+<script>window.DERIVA = { DATOS: {} };</script>
+<script src="lib/three.min.js"></script>
+<script src="datos/texturas.js"></script>
+<script src="datos/gente.js"></script>
+<script src="js/base.js"></script>
+<script src="js/cielo.js"></script>
+<script src="js/mar.js"></script>
+<script src="js/imagen.js"></script>
+<script src="js/fuego.js"></script>
+<script src="js/gente.js"></script>
+<script src="js/barco.js"></script>
+<script src="js/jugador.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/objetos.js"></script>
+<script src="js/textos.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/juego.js"></script>
+<script src="js/isla.js"></script>
+<script src="js/templo.js"></script>
+<script src="js/fase1.js"></script>
+<script src="js/fase2.js"></script>
+<script src="js/fase3.js"></script>
+<script>DERIVA.juego.arranca();</script>
+</body>
+</html>
