@@ -32,7 +32,7 @@
           if (d < miedo) { g.pose = 'acecho'; a.meta = null; this.recula(g, 1.7, dt); } // con la llama encendida guardan las distancias
           else if (!luz && !salvo && d < this.r[1] + 6 && !D.cine) { // a oscuras se acercan agachados; si los miras de frente, se quedan clavados
             g.pose = 'acecho'; if (teVe && d < 16 && d > 3.4 && (a.cla = (a.cla ?? 2.6) - dt) > 0) { g.para(dt); g.yaw = rum; } else { if (!teVe) a.cla = 2.6; const l = D.lim((d - 1.2) / d); g.ve(g.pos.x + (J.x - g.pos.x) * l, g.pos.z + (J.z - g.pos.z) * l, d < 7 ? 1.25 : 1.9, dt, W); }
-            if (d < 3) { this.valor += dt; if (this.valor > .8) { this.valor = 0; this.golpe && this.golpe(g); a.est = 'huye'; a.t = 5; } } }
+            if (d < 3 && (J.libre || D.modo)) { this.valor += dt; if (this.valor > .8) { this.valor = 0; this.golpe && this.golpe(g); a.est = 'huye'; a.t = 5; } } }
           else if (!a.meta) { a.quieto = (a.quieto || 0) - dt; g.para(dt); g.pose = 'acecho'; g.yaw = rum; if (a.quieto < 0) { const r0 = luz ? Math.max(this.r[0], miedo + 2) : this.r[0] * .7, s = this.tras(g, r0, this.r[1] + 6) || this.sitio(g, r0, this.r[1]); if (s) a.meta = s; a.quieto = 3 + Math.random() * 5; } }
           else { const r = g.ve(a.meta[0], a.meta[1], teVe ? 3.4 : 2.1, dt, W); a.max = (a.max || 0) + dt; if (r < .6 || a.max > 7) { a.meta = null; a.max = 0; } }
           if (D.selva.asalvo(W, g.pos.x, g.pos.z, .6)) { a.est = 'huye'; a.t = 3; }
@@ -71,7 +71,7 @@
   };
 
   // si un Guardián te alcanza a oscuras no hay muerte: te derriban y despiertas junto al fuego
-  const golpe = async () => { if (C.caido) return; C.caido = true; A.golpe(); J.temblor = 2.5; J.libre = false; D.imagenFinal.golpe = .5; await D.funde(0, .5); await D.dormir(1); D.imagenFinal.golpe = 0; const p = C.vuelve || [-70, 50, -2.2]; J.pon(...p); if (O.tiene.antorcha) { O.antorchaOn = true; if (O.actual !== 'antorcha') O.saca('antorcha'); } C.ac && C.ac.L.forEach(g => { g.g.visible = false; g.a.est = 'lejos'; g.a.t = 6; }); await D.funde(1, 1.2); J.libre = true; P('No me han hecho nada. Solo me han traído de vuelta. Con la llama en la mano, mejor.'); await D.dormir(2); C.caido = false; };
+  const golpe = async () => { if (C.caido) return; C.caido = true; if (D.modo) D.modo.sale(); A.golpe(); J.temblor = 2.5; J.libre = false; D.imagenFinal.golpe = .5; await D.funde(0, .5); await D.dormir(1); D.imagenFinal.golpe = 0; const p = C.vuelve || [-70, 50, -2.2]; J.pon(...p); if (O.tiene.antorcha) { O.antorchaOn = true; if (O.actual !== 'antorcha') O.saca('antorcha'); } C.ac && C.ac.L.forEach(g => { g.g.visible = false; g.a.est = 'lejos'; g.a.t = 6; }); await D.funde(1, 1.2); J.libre = true; P('No me han hecho nada. Solo me han traído de vuelta. Con la llama en la mano, mejor.'); await D.dormir(2); C.caido = false; };
 
   C.golpe = golpe;
   const noche = async (W, ac) => {
@@ -83,7 +83,7 @@
       let cer = 99; L.forEach((g, i) => { const a = g.a, b = bocas[i]; if (a.est === 'fuera') { if ((a.t -= dt) < 0) { a.est = 'entra'; g.g.visible = true; g.pose = 'acecho'; g.pos.set(-46 + i * 4, 0, 60 - i * 5); } return; } const d = hip(g.pos.x - J.x, g.pos.z - J.z), df = hip(g.pos.x + 73.4, g.pos.z - 46.4); cer = Math.min(cer, d); g.mira = w.set(J.x, J.y + 1.4, J.z);
         if (a.est === 'entra') { const freno = k > .35 ? 8.5 : k > .12 ? 5 : 2; if (df > freno) g.ve(k > .35 ? b[0] : -73.4, k > .35 ? b[1] : 46.4, 1.15, dt, null); else { g.para(dt); g.yaw = Math.atan2(J.x - g.pos.x, J.z - g.pos.z); } if (luz && d < 5.2) { a.est = 'huye'; a.t = 4; A.silbido(g.pos); } else if (d < 1.7 && !luz) { golpe(); L.forEach(q => { q.a.est = 'huye'; q.a.t = 3; }); k = Math.max(k, .5); } }
         else if (a.est === 'huye') { g.pose = 'guardia'; g.ve(-46 + i * 4, 60 - i * 5, 4.2, dt, null); if ((a.t -= dt) < 0) { a.est = 'fuera'; a.t = 7 + Math.random() * 7; g.g.visible = false; } } g.pos.y = D.hacia(g.pos.y, y(g.pos.x, g.pos.z), 12, dt); });
-      if (cer < 9 && (C.lat = (C.lat || 0) - dt) < 0) { C.lat = 1; A.latido(1.2 - cer / 10); } if (k < .3 && !C.avk) { C.avk = 1; P('El fuego se muere. Leña, Mateo.'); } if (k > .6) C.avk = 0; if (t > 34 && !C.av2) { C.av2 = 1; P('Silban y se contestan. Hablan de mí. Con educación, creo.'); } return t > DUR; });
+      if (cer < 9 && (C.lat = (C.lat || 0) - dt) < 0) { C.lat = 1; A.latido(1.2 - cer / 10); } if (k < .3 && !C.avk) { C.avk = 1; P('El fuego se muere. Leña, Mateo.'); } if (k > .6) C.avk = 0; if (t > 34 && !C.av2) { C.av2 = 1; P('Silban y se contestan. Hablan de mí. Con educación, creo.'); } return t > DUR && !C.caido; });
     D.quitaCosa(pila); D.quitaCosa(echa); f.escala = 1; f.on = 1;
   };
 
