@@ -29,7 +29,7 @@
   D.segun = (a, m, b) => D.alta ? a : D.baja ? b : m;
 
   // ---------- valores compartidos por todos los sombreadores ----------
-  D.U = { bodega: { value: 0 },
+  D.U = { bodega: { value: 0 }, interior: { value: 0 },
     t: { value: 0 }, viento: { value: 1 }, humedad: { value: 0 },
     solDir: { value: D.v3(0, 1, 0) }, solVista: { value: D.v3(0, 1, 0) }, solCol: { value: D.col(0) }, contra: { value: .3 },
     nieblaSol: { value: D.col(0) }, lluvia: { value: 0 }, cieloA: { value: D.col(0) }, cieloB: { value: D.col(0) }, esc: { value: 600 }, camPos: { value: D.v3() },
@@ -75,12 +75,12 @@
     const t = new THREE.Texture(); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = volteada; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = D.segun(8, 4, 1);
     D.espera(new Promise(r => { const i = new Image(); i.onload = () => { t.image = i; t.needsUpdate = true; r(); }; i.onerror = r; i.src = src; })); guardadas.set(k, t); return t;
   };
-  D.tex = n => D.imagen(D.DATOS.tex[n], { srgb: !/_n$/.test(n), rep: n !== 'hojas' && n !== 'mata' });
+  D.tex = n => D.imagen(D.DATOS.tex[n], { srgb: !/_n$|^uso$/.test(n), rep: n !== 'hojas' && n !== 'mata' });
   D.lienzo = (w, h, pinta, o = {}) => { const c = document.createElement('canvas'); c.width = w; c.height = h; pinta(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = o.lineal ? THREE.NoColorSpace : THREE.SRGBColorSpace; if (o.rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = D.segun(8, 4, 1); return t; };
 
   // ---------- materiales ----------
   // color medio de cada foto en luz lineal: permite pedir un tono y que la foto solo ponga el dibujo
-  const MEDIA = { tablas: [.42, .339, .294], tarima: [.419, .288, .18], nogal: [.42, .269, .185], piedra: [.419, .325, .253], tierra: [.42, .284, .189], hierba: [.42, .311, .097], corteza: [.414, .356, .25], lino: [.42, .42, .42], cuero: [.33, .33, .33] };
+  const MEDIA = { tablas: [.42, .339, .294], tarima: [.419, .288, .18], nogal: [.42, .269, .185], piedra: [.419, .325, .253], tierra: [.42, .284, .189], hierba: [.42, .311, .097], corteza: [.414, .356, .25], lino: [.42, .42, .42], cuero: [.33, .33, .33], ...D.DATOS.medias };
   // añadidos de sombreador que se combinan por nombre
   const MOD = {
     // relieve y foto por proyección: para rocas y muros sin coordenadas
@@ -89,10 +89,13 @@
       color: 'vec3 rn_ = normalize(vRn); vec3 rk_ = ftri(vRp * eRoca, rn_); vec3 rg_ = ftri(vRp * eRoca * .23, rn_); float rf_ = dot(ftri(vRp * eRoca * 3.7 + 3., rn_), vec3(.33)); rk_ = mix(rk_, rg_, .45); float ra_ = dot(rk_, vec3(.4, .4, .2)); diffuseColor.rgb *= rk_ / .33 * mix(1., rf_ / .33, .38 * smoothstep(16., 5., length(vViewPosition))); diffuseColor.rgb *= .62 + .55 * smoothstep(.16, .42, ra_) + .25 * smoothstep(.2, -.5, -rn_.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.075, .12, .032) * (.5 + ra_ * 2.), musgo * smoothstep(.45, .85, rn_.y + ra_ - .3));',
       normal: 'normal = relieve_(normal, ra_ * .05, -vViewPosition); { vec3 nd_ = ntri(vRp * eRoca, rn_) + ntri(vRp * eRoca * 3.7 + 3., rn_) * .32; normal = normalize(normal + mat3(viewMatrix) * nd_ * .85); }' },
     // desgaste: ninguna superficie es de un solo color. Mugre en manchas grandes, grano fino y rozaduras
-    uso: { ini: 'uniform sampler2D tUso; uniform vec4 uso; varying vec3 vUp, vUn; float utri(vec3 p, vec3 n){ vec3 w = pow(abs(n), vec3(4.)); w /= w.x + w.y + w.z; return texture2D(tUso, p.zy).g * w.x + texture2D(tUso, p.xz).g * w.y + texture2D(tUso, p.xy).g * w.z; }\n float ug_, uf_;',
+    uso: { ini: 'uniform sampler2D tUso; uniform vec4 uso; uniform float uCanto; varying vec3 vUp, vUn; vec3 utri(vec3 p, vec3 n){ vec3 w = pow(abs(n), vec3(4.)); w /= w.x + w.y + w.z; return texture2D(tUso, p.zy).rgb * w.x + texture2D(tUso, p.xz).rgb * w.y + texture2D(tUso, p.xy).rgb * w.z; }\n float ug_, uf_, uc_;',
       vIni: 'varying vec3 vUp, vUn;', v: '#ifdef USE_INSTANCING\n vUp = (instanceMatrix * vec4(transformed, 1.)).xyz; vUn = mat3(instanceMatrix) * objectNormal;\n#else\n vUp = transformed; vUn = objectNormal;\n#endif',
-      color: 'vec3 un_ = normalize(vUn + 1e-4); ug_ = utri(vUp * uso.x * .19 + 1.7, un_) / .34; uf_ = utri(vUp * uso.x, un_) / .34; diffuseColor.rgb *= mix(1., clamp(ug_ * ug_, .25, 1.8), uso.y) * mix(1., uf_, uso.z);',
-      rug: 'roughnessFactor = clamp(roughnessFactor + (1. - uf_) * .35 * uso.z + (1. - ug_) * .3 * uso.y, .04, 1.);', normal: 'normal = relieve_(normal, uf_ * uso.w, -vViewPosition);' },
+      // el canto se gasta: donde la normal gira deprisa (un bisel, una arista redondeada) asoma el material limpio
+      color: 'vec3 un_ = normalize(vUn + 1e-4), ut_ = utri(vUp * uso.x, un_); ug_ = ut_.r; uf_ = ut_.g * 2.; uc_ = smoothstep(16., 64., length(fwidth(un_)) / max(length(fwidth(vUp)), 1e-5)) * smoothstep(.15, .6, ut_.b + ut_.g - .35) * uCanto; diffuseColor.rgb *= mix(1., 1.2 - .58 * ug_, min(uso.y * 2., 1.)) * mix(1., uf_, uso.z); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.55 + .02, uc_);',
+      rug: 'roughnessFactor = clamp(roughnessFactor + (1. - uf_) * .4 * uso.z + (ug_ - .4) * .5 * uso.y - uc_ * .25, .04, 1.);', normal: 'normal = relieve_(normal, uf_ * uso.w, -vViewPosition);' },
+    // brillo: el cielo (o la lumbre, bajo cubierta) reflejado en lo pulido. Sin él el metal sale negro y el barniz, mate
+    brillo: { ini: 'uniform vec3 uBriA, uBriB; uniform float uBriD;', luz: '{ vec3 bv_ = normalize(vViewPosition), br_ = (vec4(reflect(-bv_, normal), 0.) * viewMatrix).xyz; float bg_ = roughnessFactor * roughnessFactor; vec3 be_ = mix(uBriA * vec3(.4, .33, .26), mix(uBriA, uBriB, smoothstep(0., .7, br_.y)), smoothstep(-.2 - bg_, .1 + bg_, br_.y)) + vec3(.34, .19, .08) * uBriD * (.6 + .4 * br_.y); be_ = mix(be_, vec3(dot(be_, vec3(.3, .5, .2))) * vec3(1.06, .98, .86), min(1., .45 + 1.5 * metalnessFactor)); vec3 bs_ = mix(vec3(.04), diffuseColor.rgb, metalnessFactor); totalEmissiveRadiance += be_ * (bs_ + (max(vec3(1. - roughnessFactor), bs_) - bs_) * .5 * pow(1. - clamp(abs(dot(normalize(vNormal), bv_)), 0., 1.), 5.)) * (1. - .45 * roughnessFactor); }' },
     // hojas: dejan pasar la luz a contraluz y se mecen
     hoja: { ini: 'uniform vec3 uSolV, uSolC; uniform float uContra;', luz: 'totalEmissiveRadiance += diffuseColor.rgb * uSolC * uContra * (.35 + .65 * pow(max(dot(normalize(-vViewPosition), uSolV), 0.), 3.));' },
     mece: { vIni: 'uniform float uT, uVi;', v: ` { vec3 b_ = vec3(0.);
@@ -119,7 +122,7 @@
     const L = mods.map(n => MOD[n]); if (extra) L.push(extra);
     const j = k => L.map(x => x[k] || '').join('\n');
     m.onBeforeCompile = s => {
-      D.conNiebla(s); Object.assign(s.uniforms, { uT: D.U.t, uVi: D.U.viento, uHum: D.U.humedad, uSolV: D.U.solVista, uSolC: D.U.solCol, uContra: D.U.contra, uLlu: D.U.lluvia, uCieA: D.U.cieloA, uCieB: D.U.cieloB }, mods.includes('moja') || extra && extra.moja ? D.Luz.prev : {}, unif);
+      D.conNiebla(s); Object.assign(s.uniforms, { uT: D.U.t, uVi: D.U.viento, uHum: D.U.humedad, uSolV: D.U.solVista, uSolC: D.U.solCol, uContra: D.U.contra, uLlu: D.U.lluvia, uCieA: D.U.cieloA, uCieB: D.U.cieloB, uBriA: D.U.cieloA, uBriB: D.U.cieloB, uBriD: D.U.interior }, mods.includes('moja') || extra && extra.moja ? D.Luz.prev : {}, unif);
       s.vertexShader = j('vIni') + '\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n${j('v')}`);
       s.fragmentShader = RELIEVE + '\n' + j('ini') + '\n' + s.fragmentShader
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + j('color')).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + j('rug'))
@@ -130,11 +133,17 @@
     m.customProgramCacheKey = () => 'D' + mods.join() + (extra ? extra.id : ''); return m;
   };
   const hechos = {};
+  // recetas: lo que se repite por todo el juego se define aquí una vez, lo pida quien lo pida
+  const RECETA = { cabo: { tex: 'cabo', color: 0x58472f, metros: .11, rug: .95, relieve: 1.4, uso: [1.3, .3, .1, 0] }, cuerdaP: { tex: 'cabo', color: 0x9a7a4a, metros: .11, rug: .95, relieve: 1.4, uso: [1.3, .3, .1, 0] }, cordel: { tex: 'cabo', color: 0x8a6a3a, metros: .03, rug: .95, uso: 0 },
+    hierro: { color: 0x3b3937, rug: .5, metal: .5, uso: [1.3, .5, .28, .002], canto: .7 }, hierroI: { color: 0x45454a, rug: .5, metal: .5, uso: [1.3, .5, .28, .002], canto: .7 }, hierroT: { uso: [1.3, .5, .28, .002] },
+    laton: { rug: .3, metal: .62, uso: [1.6, .4, .16, .0005] }, latonL: { rug: .28, metal: .6, uso: [1.6, .4, .16, .0005] }, oro: { rug: .3, metal: .68, uso: [1.5, .36, .16, .0005] }, bronce: { rug: .34, metal: .62, uso: [1.6, .45, .2, .0015] }, bronceE: { metal: .55, uso: [1.6, .45, .2, .0015] }, acero: { metal: .6, uso: [2.4, .3, .4, .002] } };
   // D.mat('nombre', { tex, color, metros, relieve, rug, metal, mods, ... }): se crea una vez y se reutiliza
   D.mat = (nombre, o = {}) => {
     if (hechos[nombre]) return hechos[nombre];
-    const { tex, color = 0xffffff, metros = 1, relieve = 1, rug = .85, metal = 0, mods: _, unif, extra, alma = .35, giro = 0, metrosRoca = 2.4, musgo = 0, uso, ...resto } = o; let mods = o.mods || [];
+    const rc = RECETA[nombre] || RECETA[nombre.replace(/[CR]$/, '')]; if (rc) o = { ...o, ...rc };
+    const { tex, color = 0xffffff, metros = 1, relieve = 1, rug = .85, metal = 0, mods: _, unif, extra, alma = .35, giro = 0, metrosRoca = 2.4, musgo = 0, uso, canto = 1, ...resto } = o; let mods = o.mods || [];
     if (!D.baja && uso !== 0 && !mods.includes('roca') && !resto.map) mods = [...mods, 'uso'];
+    if (!mods.includes('roca') && !resto.transparent && (D.baja ? metal > .2 : metal > 0 || rug < .9)) mods = [...mods, 'brillo'];
     const m = new THREE.MeshStandardMaterial({ color, roughness: rug, metalness: metal, ...resto }); m.name = nombre;
     if (tex) {
       const pon = n => { const t = D.tex(n).clone(); D.todoCopia(t, n); t.repeat.set(1 / metros, 1 / metros); t.rotation = giro; return t; };
@@ -143,10 +152,10 @@
     }
     let u = unif; if (mods.includes('roca')) u = { tRoca: { value: D.tex('piedra_c') }, tRocaN: { value: D.tex('piedra_n') }, eRoca: { value: 1 / metrosRoca }, musgo: { value: musgo }, ...unif };
     // uso: [grano por metro, manchas, grano, relieve]
-    if (mods.includes('uso')) u = { tUso: { value: D.tex('piedra_c') }, uso: { value: new THREE.Vector4(...(uso || (/tabl|tari|nog|cort/.test(tex) ? [.9, .3, .06, 0] : tex ? [1.5, .4, .12, .001] : metal > .2 ? [1.4, .34, .14, 0] : [2.6, .5, .75, .006]))) }, ...u };
+    if (mods.includes('uso')) u = { tUso: { value: D.tex('uso') }, uCanto: { value: canto }, uso: { value: new THREE.Vector4(...(uso || (/tabl|tari|nog|cort/.test(tex) ? [.8, .3, .1, 0] : tex ? [1.3, .35, .14, .001] : metal > .2 ? [1.5, .36, .3, .0015] : [1.9, .4, .34, .003]))) }, ...u };
     // el relieve viene en rojo y verde (el azul es rugosidad): se reconstruye la z
     const nz = m.normalMap ? { id: 'nz', normal: '' } : null;
-    D.modifica(m, mods, u, extra || nz); if (nz) { const a = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', K.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;', 'vec3 mapN = vec3( texture2D( normalMap, vNormalMapUv ).xy * 2.0 - 1.0, 0. ); mapN.z = sqrt( max( .05, 1. - dot( mapN.xy, mapN.xy ) ) );') + '\n#include <fin_normal>'); a(s, r); s.fragmentShader = s.fragmentShader.replace('#include <fin_normal>', D.baja ? '' : mods.map(x => MOD[x].normal || '').join('\n') + (extra && extra.normal || '')); }; const c = m.customProgramCacheKey; m.customProgramCacheKey = () => 'nz' + c(); }
+    D.modifica(m, mods, u, extra || nz); if (nz) { const a = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', K.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;', 'vec4 nm_ = texture2D( normalMap, vNormalMapUv ); vec3 mapN = vec3( nm_.xy * 2.0 - 1.0, 0. ); mapN.z = sqrt( max( .05, 1. - dot( mapN.xy, mapN.xy ) ) ); roughnessFactor = clamp( roughnessFactor + ( nm_.z - .5 ) * .8, .04, 1. );') + '\n#include <fin_normal>'); a(s, r); s.fragmentShader = s.fragmentShader.replace('#include <fin_normal>', D.baja ? '' : mods.map(x => MOD[x].normal || '').join('\n') + (extra && extra.normal || '')); }; const c = m.customProgramCacheKey; m.customProgramCacheKey = () => 'nz' + c(); }
     return hechos[nombre] = m;
   };
   // las copias de una textura comparten la foto: cuando llega, se avisa a todas
