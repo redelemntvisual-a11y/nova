@@ -74,7 +74,7 @@
   const gT = {}, talla = n => gT[n] || (gT[n] = D.esculpida(D.DATOS.tallas[n])); let tallas = [];
   const pon = (sc, n, x, y, z, rx, ry, rz, k) => { const m = D.mat(n === 'cabeza' ? 'tallaP' : 'tallaW', { color: 0xffffff, rug: n === 'cabeza' ? .95 : .78, vertexColors: true }), o = new THREE.Mesh(talla(n), m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz, 'YXZ'); o.scale.setScalar(k); o.castShadow = o.receiveShadow = true; sc.add(o); tallas.push(o); o.userData.g = [o.geometry, talla(n + '_')]; return o; };
   const totem = (W, x, y, z, ry, k, tipo) => { pon(W.scene, 'totem' + tipo % 2, x, y, z, 0, ry + Math.PI, 0, k); W.palo(x, z, .5 * k); };
-  D.totemT = totem;
+  D.totemT = totem; D.tallaT = pon;
   // calavera pequeña en una pica
   const pica = (K, x, y, z, R) => { const os = D.mat('tallaO', {}), hu = D.mat('huesoB', {}), ne = D.mat('cuenca', {}), a = R.en(-.12, .12), h = R.en(1.7, 2.3); K.viga(os, v3(x, y - .3, z), v3(x + a, y + h, z), [.05, .035, 6]); const q = D.matriz(x + a, y + h + .08, z, 0, R() * 6, 0), M = (g, m, t) => K.mete(t || hu, g, q.clone().multiply(m)); M(new THREE.SphereGeometry(1, 12, 9), D.matriz(0, .06, 0, 0, 0, 0, .13, .13, .15)); M(D.caja(.13, .1, .1), D.matriz(0, -.06, .07)); for (const s of [-1, 1]) { M(new THREE.SphereGeometry(.036, 8, 6), D.matriz(s * .05, .05, .125), ne); M(D.cil(.004, .022, .2, 5), D.matriz(s * .13, .16, 0, 0, 0, -s * .7)); } };
 

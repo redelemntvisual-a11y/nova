@@ -18,6 +18,7 @@
     captura: ['Me la han quitado', 'Segunda noche', 'Fue en un parpadeo. Un silbido, las hojas, y ya no estaba. Solo su pluma en el barro.\n\nTodas las huellas suben hacia la montaña. Allí hay una puerta que no salía en ningún papel.'],
     templo: ['El Ojo de Coral', 'Segunda noche', 'Quien levantó esto sabía de luz más que todos los astrónomos de Cádiz. La luna entra por el techo, baja, y espera a que alguien la lleve de la mano.\n\nAceite en la piedra. Un espejo negro. Un cristal ciego en el centro. No es una trampa: es una pregunta.'],
     verdad: ['La estaban escondiendo', 'Segunda noche', 'No la habían robado. La habían escondido. De los barcos, de los míos, de mí.\n\nLlevo dos noches huyendo de los únicos en esta isla que no querían hacer daño a nadie. Los cartógrafos somos así: ponemos el norte arriba y nos creemos que el mundo está derecho.'],
+    marea: ['La Corona de la Marea', 'Segunda noche', 'Coral y oro, crecidos juntos. Nadie la forjó: la pescaron.\n\nElena dice que quien la lleva manda sobre estas aguas. Yo solo la he llevado bajo el brazo, corriendo, y el mar se ha apartado dos palmos. No pienso contarlo en ningún puerto.'],
     corona: ['La bandera', 'Tercera noche', 'Conozco ese pabellón. He comido en su mesa. Han seguido mi estela como se sigue la sangre.\n\nElena conoce el arrecife. Los Guardianes conocen la noche. Yo, por fin, conozco mi sitio.'],
     final: ['Sin nombre', 'Amanecer', 'Hoy el mar está quieto como una página.'],
   };
