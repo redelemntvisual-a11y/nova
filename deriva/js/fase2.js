@@ -12,25 +12,36 @@
   const v = D.v3(), w = D.v3();
   D.Acecho = class {
     constructor(W, n, { rmin = 12, rmax = 24, hogar } = {}) { this.W = W; this.L = W.o.guard.slice(0, n); this.r = [rmin, rmax]; this.hogar = hogar; this.valor = 0; this.sig = 3; this.vistos = 0; this.asusta = 0; this.on = true; this.L.forEach((g, i) => { g.g.visible = false; g.a = { ang: i / n * 6.283, est: 'lejos', t: 4 + i * 3 }; if (!W.gente.includes(g)) W.gente.push(g); }); }
-    // ¿cabe de pie ahí?
-    vale(x, z) { return D.costa(x, z) > 9 && !this.W.tronco(x, z, .5) && this.W.T.cuesta(x, z) < 1.1 && hip(x - D.LUG.cueva[0], z - D.LUG.cueva[1]) > 9; }
+    // ¿cabe de pie ahí? Dentro de la lumbre de una hoguera no entran nunca
+    vale(x, z) { return D.costa(x, z) > 9 && !this.W.tronco(x, z, .5) && this.W.T.cuesta(x, z) < 1.1 && hip(x - D.LUG.cueva[0], z - D.LUG.cueva[1]) > 9 && !D.selva.asalvo(this.W, x, z, 2); }
     sitio(g, r0, r1) { for (let i = 0; i < 24; i++) { const a = Math.random() * 6.283, r = r0 + Math.random() * (r1 - r0), x = J.x + Math.sin(a) * r, z = J.z + Math.cos(a) * r; if (this.vale(x, z)) return [x, z]; } return null; }
+    // detrás de un gigante: el tronco queda entre él y tú, y solo asoma media máscara
+    tras(g, r0, r1) { const L = this.W.gigantes.filter(q => { const d = hip(q.x - J.x, q.z - J.z); return d > r0 && d < r1 && q !== g.a.arb && !this.L.some(o => o !== g && o.a.arb === q); }); if (!L.length) return null; L.sort((a, b) => hip(a.x - g.pos.x, a.z - g.pos.z) - hip(b.x - g.pos.x, b.z - g.pos.z)); const q = L[Math.random() * Math.min(3, L.length) | 0], a = Math.atan2(q.x - J.x, q.z - J.z), s = Math.random() < .5 ? -1 : 1, x = q.x + Math.sin(a) * 1.3 * q.k + Math.cos(a) * s * 1.55 * q.k, z = q.z + Math.cos(a) * 1.3 * q.k - Math.sin(a) * s * 1.55 * q.k; if (!this.vale(x, z)) return null; g.a.arb = q; return [x, z]; }
+    // reculan sin darte la espalda
+    recula(g, vel, dt) { v.set(g.pos.x - J.x, 0, g.pos.z - J.z).normalize(); g.ve(g.pos.x + v.x * 5, g.pos.z + v.z * 5, vel, dt, this.W); g.yaw = Math.atan2(J.x - g.pos.x, J.z - g.pos.z); }
     paso(dt) {
-      const luz = O.luz(), W = this.W; if ((this.sig -= dt) < 0 && this.on) { this.sig = 6 + Math.random() * 9; const g = this.L[Math.random() * this.L.length | 0], a = Math.random() * 6.28; v.set(J.x + Math.sin(a) * 18, J.y + 2, J.z + Math.cos(a) * 18); A.silbido(g.g.visible ? g.pos : v); }
-      let cer = 99; for (const g of this.L) { const a = g.a, d = hip(g.pos.x - J.x, g.pos.z - J.z); if (!this.on && a.est !== 'huye' && g.g.visible) { a.est = 'huye'; a.t = 4; }
-        if (a.est === 'lejos') { if ((a.t -= dt) < 0 && this.on) { const s = this.sitio(g, this.r[0] + 6, this.r[1] + 8); if (s) { v.set(s[0] - J.x, 0, s[1] - J.z).normalize(); const delante = v.x * -Math.sin(J.yaw) + v.z * -Math.cos(J.yaw); if (delante < .35 || hip(s[0] - J.x, s[1] - J.z) > 26) { g.pos.set(s[0], y(...s), s[1]); g.g.visible = true; a.est = 'acecha'; a.t = 9 + Math.random() * 10; a.meta = null; g.pose = 'acecho'; } } else a.t = 1; } continue; }
-        cer = Math.min(cer, d); const miedo = luz ? 7.5 + luz * 3 : 0; w.set(J.x, J.y + 1.5, J.z); g.mira = w;
-        if (a.est === 'acecha') { // da un rodeo, se planta, mira; con la llama cerca se repliega
-          if (d < miedo) { a.est = 'huye'; a.t = 5; this.asusta++; A.silbido(g.pos); D.audio.latido(.6); continue; }
-          if (!a.meta) { a.quieto = (a.quieto || 0) - dt; g.para(dt); g.pose = 'acecho'; g.yaw = Math.atan2(J.x - g.pos.x, J.z - g.pos.z); if (a.quieto < 0) { const s = this.sitio(g, luz ? Math.max(this.r[0], miedo + 2) : this.r[0] * .7, this.r[1]); if (s) a.meta = s; a.quieto = 2.5 + Math.random() * 4; } }
-          else { const r = g.ve(a.meta[0], a.meta[1], 2.1, dt, W); a.max = (a.max || 0) + dt; if (r < .6 || a.max > 7) { a.meta = null; a.max = 0; } }
-          if (d < 4.2 && !luz && !D.cine) { this.valor += dt; if (this.valor > 1.2) { this.valor = 0; this.golpe && this.golpe(g); a.est = 'huye'; a.t = 5; } }
+      const luz = O.luz(), W = this.W, agita = O.actual === 'antorcha' && O.agita > 0, salvo = D.selva.asalvo(W, J.x, J.z, .5); if ((this.sig -= dt) < 0 && this.on) { this.sig = 6 + Math.random() * 9; const g = this.L[Math.random() * this.L.length | 0], a = Math.random() * 6.28; v.set(J.x + Math.sin(a) * 18, J.y + 2, J.z + Math.cos(a) * 18); Math.random() < .6 ? A.silbido(g.g.visible ? g.pos : v) : A.hojas(g.g.visible ? g.pos : v, 1.3); }
+      let cer = 99; for (const g of this.L) { const a = g.a, d = hip(g.pos.x - J.x, g.pos.z - J.z), rum = Math.atan2(J.x - g.pos.x, J.z - g.pos.z); if (!this.on && a.est !== 'huye' && g.g.visible) { a.est = 'huye'; a.t = 4; }
+        if (a.est === 'lejos') { if ((a.t -= dt) < 0 && this.on) { const s = this.tras(g, this.r[0] + 3, this.r[1] + 10) || this.sitio(g, this.r[0] + 6, this.r[1] + 8); if (s) { v.set(s[0] - J.x, 0, s[1] - J.z).normalize(); const delante = v.x * -Math.sin(J.yaw) + v.z * -Math.cos(J.yaw); if (delante < .35 || hip(s[0] - J.x, s[1] - J.z) > 26) { g.pos.set(s[0], y(...s), s[1]); g.g.visible = true; a.est = 'acecha'; a.t = 16 + Math.random() * 14; a.meta = null; a.quieto = 2 + Math.random() * 3; g.pose = 'acecho'; } else a.arb = null; } else a.t = 1; } continue; }
+        cer = Math.min(cer, d); const miedo = luz ? 7.5 + luz * 3 : 0; w.set(J.x, J.y + 1.5, J.z); g.mira = w; const teVe = (g.pos.x - J.x) / d * -Math.sin(J.yaw) + (g.pos.z - J.z) / d * -Math.cos(J.yaw) > .72;
+        if (g.vel > .5 && (a.ho = (a.ho || 0) - dt) < 0) { a.ho = .5 + Math.random() * .8; A.hojas(g.pos, g.vel > 3 ? .9 : .45); }
+        if (a.est === 'cubre') { g.pose = 'cubre'; this.recula(g, .8, dt); if ((a.t -= dt) < 0) { a.est = 'huye'; a.t = 6; } }
+        else if (a.est === 'acecha') {
+          if (agita && d < 13) { a.est = 'cubre'; a.t = 1.1 + Math.random() * .5; a.meta = null; this.asusta++; A.silbido(g.pos); A.latido(.6); continue; } // la llama en alto: se tapan la cara y huyen
+          if (d < miedo * .55) { a.est = 'huye'; a.t = 5; this.asusta++; A.silbido(g.pos); A.latido(.6); continue; }
+          if (d < miedo) { g.pose = 'acecho'; a.meta = null; this.recula(g, 1.7, dt); } // con la llama encendida guardan las distancias
+          else if (!luz && !salvo && d < this.r[1] + 6 && !D.cine) { // a oscuras se acercan agachados; si los miras de frente, se quedan clavados
+            g.pose = 'acecho'; if (teVe && d < 16 && d > 3.4 && (a.cla = (a.cla ?? 2.6) - dt) > 0) { g.para(dt); g.yaw = rum; } else { if (!teVe) a.cla = 2.6; const l = D.lim((d - 1.2) / d); g.ve(g.pos.x + (J.x - g.pos.x) * l, g.pos.z + (J.z - g.pos.z) * l, d < 7 ? 1.25 : 1.9, dt, W); }
+            if (d < 3) { this.valor += dt; if (this.valor > .8) { this.valor = 0; this.golpe && this.golpe(g); a.est = 'huye'; a.t = 5; } } }
+          else if (!a.meta) { a.quieto = (a.quieto || 0) - dt; g.para(dt); g.pose = 'acecho'; g.yaw = rum; if (a.quieto < 0) { const r0 = luz ? Math.max(this.r[0], miedo + 2) : this.r[0] * .7, s = this.tras(g, r0, this.r[1] + 6) || this.sitio(g, r0, this.r[1]); if (s) a.meta = s; a.quieto = 3 + Math.random() * 5; } }
+          else { const r = g.ve(a.meta[0], a.meta[1], teVe ? 3.4 : 2.1, dt, W); a.max = (a.max || 0) + dt; if (r < .6 || a.max > 7) { a.meta = null; a.max = 0; } }
+          if (D.selva.asalvo(W, g.pos.x, g.pos.z, .6)) { a.est = 'huye'; a.t = 3; }
           if ((a.t -= dt) < 0 && d > 14) { a.est = 'huye'; a.t = 3; }
-        } else if (a.est === 'huye') { v.set(g.pos.x - J.x, 0, g.pos.z - J.z).normalize(); g.pose = 'guardia'; g.ve(g.pos.x + v.x * 9, g.pos.z + v.z * 9, 4.4, dt, W); if ((a.t -= dt) < 0 || d > 40) { a.est = 'lejos'; a.t = 5 + Math.random() * 8; g.g.visible = false; } }
+        } else if (a.est === 'huye') { v.set(g.pos.x - J.x, 0, g.pos.z - J.z).normalize(); g.pose = 'guardia'; g.mira = null; a.arb = null; g.ve(g.pos.x + v.x * 9, g.pos.z + v.z * 9, 4.4, dt, W); if ((a.t -= dt) < 0 || d > 40) { a.est = 'lejos'; a.t = 5 + Math.random() * 8; g.g.visible = false; } }
         g.pos.y = D.hacia(g.pos.y, y(g.pos.x, g.pos.z), 10, dt); }
-      this.cerca = cer; D.imagenFinal.frio = D.hacia(D.imagenFinal.frio, cer < 16 ? .25 : 0, 1.2, dt); if (cer < 9 && (this.lat = (this.lat || 0) - dt) < 0) { this.lat = 1.1; A.latido(D.lim(1.3 - cer / 9)); }
+      this.cerca = cer; A.calla(cer < 15 && !luz); D.imagenFinal.frio = D.hacia(D.imagenFinal.frio, cer < 16 ? .25 : 0, 1.2, dt); if (cer < 9 && (this.lat = (this.lat || 0) - dt) < 0) { this.lat = 1.1; A.latido(D.lim(1.3 - cer / 9)); }
     }
-    fuera() { this.on = false; } quita() { this.L.forEach(g => { g.g.visible = false; }); D.imagenFinal.frio = 0; }
+    fuera() { A.calla(false); this.on = false; } quita() { this.L.forEach(g => { g.g.visible = false; }); D.imagenFinal.frio = 0; }
   };
   // Elena camina a tu lado: va delante por la senda y espera si te quedas atrás
   D.Sigue = class { constructor(W, g, pts, vel = 2.6) { Object.assign(this, { W, g, pts, vel, i: 0, fin: false }); }
@@ -63,6 +74,7 @@
   // si un Guardián te alcanza a oscuras no hay muerte: te derriban y despiertas junto al fuego
   const golpe = async () => { if (C.caido) return; C.caido = true; A.golpe(); J.temblor = 2.5; J.libre = false; D.imagenFinal.golpe = .5; await D.funde(0, .5); await D.dormir(1); D.imagenFinal.golpe = 0; const p = C.vuelve || [-70, 50, -2.2]; J.pon(...p); if (O.tiene.antorcha) { O.antorchaOn = true; if (O.actual !== 'antorcha') O.saca('antorcha'); } C.ac && C.ac.L.forEach(g => { g.g.visible = false; g.a.est = 'lejos'; g.a.t = 6; }); await D.funde(1, 1.2); J.libre = true; P('No me han hecho nada. Solo me han traído de vuelta. Con la llama en la mano, mejor.'); await D.dormir(2); C.caido = false; };
 
+  C.golpe = golpe;
   const noche = async (W, ac) => {
     const f = W.o.fCueva, bocas = [[-65.5, 53.5], [-67, 57], [-62, 53]]; let t = 0, k = 1, fin = false; C.lena = Math.max(C.lena, 0); D.objetivo('Aguanta hasta el alba: alimenta la hoguera con la leña del fondo de la cueva y ahuyenta con la antorcha a quien se asome');
     const mon = W.cosas.length; const pila = D.cosa(W, { p: D.v3(-77, 3, 44), t: () => C.lena ? 'Ya llevas leña' : 'Coger leña de la pila', r: 2.4, si: () => !C.lena, f: () => { C.lena = 1; A.coge(); } }), echa = D.cosa(W, { p: f.sitio.clone().add(D.v3(0, .4, 0)), t: () => C.lena ? 'Echar leña al fuego' : 'Hace falta leña: hay una pila al fondo', r: 2.8, f: () => { if (!C.lena) return; C.lena = 0; k = Math.min(1, k + .55); A.llama(); } });

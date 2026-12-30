@@ -32,7 +32,7 @@
       vec3 bb = texture2D(b, q).rgb; x += bb * bloom * (1. + sueno) + texture2D(g, q).rgb + texture2D(z, q).rgb * ana; x *= 1. + bg * .4; x = mix(x, bb * .9 + x * .35, sueno * .6);
       x *= expo * 1.12; x = aces(x); x *= tinte; float l = dot(x, vec3(.2126, .7152, .0722)); x = mix(vec3(l), x, sat - frio * .35);
       // sombras hacia el frío y luces hacia el cálido, como en revelado de cine
-      x += (1. - smoothstep(0., .38, l)) * vec3(-.004, .001, .011) + smoothstep(.45, 1., l) * vec3(.012, .004, -.012); x = mix(x, x * x * (3. - 2. * x), .08); x = mix(x, x * vec3(.8, .95, 1.12), frio);
+      x += (1. - smoothstep(0., .38, l)) * vec3(-.009, .003, .018) + smoothstep(.45, 1., l) * vec3(.016, .005, -.014); x = mix(x, x * x * (3. - 2. * x), .08); x = mix(x, x * vec3(.8, .95, 1.12), frio);
       x *= 1. - smoothstep(.42, 1.12, r) * .48; x = mix(x, x * vec3(.9, .22, .14), golpe * smoothstep(.1, .8, r)); x *= 1. - bl; x += lente * (1. - bl) * smoothstep(.40, .435, r) * vec3(.02, .015, .008);
       x = mix(fcol, x, fund); x = pow(max(x, 0.), vec3(1. / 2.2)); x += (h(u * 731. + fract(t) * 17.) - .5) * grano; gl_FragColor = vec4(x, 1.); }`,
       { px: px(), a: t(), b: t(), g: t(), z: t(), ana: { value: 0 }, mojada: { value: 0 }, t: D.U.t, bloom: { value: .5 }, expo: { value: 1 }, sat: { value: 1 }, fund: { value: 1 }, golpe: { value: 0 }, agua: { value: 0 }, lente: { value: 0 }, sueno: { value: 0 }, frio: { value: 0 }, asp: { value: 1 }, grano: { value: .028 }, tinte: { value: D.col(0xffffff) }, fcol: { value: I.color } });

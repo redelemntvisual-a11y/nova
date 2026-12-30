@@ -17,6 +17,8 @@
   };
   A.volumen = v => { if (master) master.gain.setTargetAtTime(v, C.currentTime, .05); };
   A.ambiente = o => { A.quiere = { ...NIV, ...o }; if (!A.listo) return; for (const n in A.quiere) if (A.amb[n]) A.amb[n].g.gain.setTargetAtTime(A.quiere[n], C.currentTime, 1.2); };
+  // silencio tenso: antes de una emboscada callan aves, grillos y selva
+  A.calla = si => { if (!!A.mudo === si) return; A.mudo = si; for (const n of ['selva', 'grillos']) if (A.listo && A.amb[n]) A.amb[n].g.gain.setTargetAtTime(si ? 0 : (A.quiere || NIV)[n], C.currentTime, si ? .5 : 3); };
   A.nivel = (n, v, s = .3) => { (A.quiere = A.quiere || { ...NIV })[n] = v; if (A.listo && A.amb[n]) A.amb[n].g.gain.setTargetAtTime(v, C.currentTime, s); };
 
   // ---------- ladrillos ----------
@@ -127,7 +129,7 @@
   A.paso_ = (dt, cam) => {
     A.pasoG(dt);
     if (!A.listo || C.state !== 'running') return; const L = C.listener, f = D.v3(0, 0, -1).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion())), p = cam.getWorldPosition(D.v3()); if (L.positionX) { L.positionX.value = p.x; L.positionY.value = p.y; L.positionZ.value = p.z; L.forwardX.value = f.x; L.forwardY.value = f.y; L.forwardZ.value = f.z; } else { L.setPosition(p.x, p.y, p.z); L.setOrientation(f.x, f.y, f.z, 0, 1, 0); }
-    const Q = A.quiere || NIV; if ((sig -= dt) <= 0) sig = compas(); if (Q.crujido > 0 && (sCru -= dt) < 0) { sCru = az(2, 7) / (.4 + Q.crujido); A.crujido(.25 + Q.crujido * .5); } if (Q.aves > 0 && (sAve -= dt) < 0) { sAve = az(1.5, 6) / Q.aves; Q.mar > .2 ? gaviota() : ave(); }
+    const Q = A.quiere || NIV; if ((sig -= dt) <= 0) sig = compas(); if (Q.crujido > 0 && (sCru -= dt) < 0) { sCru = az(2, 7) / (.4 + Q.crujido); A.crujido(.25 + Q.crujido * .5); } if (Q.aves > 0 && !A.mudo && (sAve -= dt) < 0) { sAve = az(1.5, 6) / Q.aves; Q.mar > .2 ? gaviota() : ave(); }
     const k = A.fuegos(); if (k > .02 && (sCrep -= dt) < 0) { sCrep = az(.03, .22); const o = sale(); soplo(o, { f: az(900, 4200), q: 2, d: az(.01, .04), k: .22 * k * Math.random() }); if (Math.random() < .3) soplo(o, { f: 260, q: .6, d: .5, k: .11 * k, a: .15, buf: marron }); }
   };
 })();

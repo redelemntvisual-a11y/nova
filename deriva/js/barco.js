@@ -62,7 +62,7 @@
       const v = g.vidriera = new THREE.Mesh(new THREE.PlaneGeometry(w * 2, .9), g.vidrieraM = new THREE.MeshStandardMaterial({ color: 0x6a5a34, transparent: true, opacity: .3, roughness: .15, emissive: 0xffa040, emissiveIntensity: 0, side: 2, depthWrite: false })); v.position.set(0, 1.28, z + .07); if (!resto) g.add(v); }
 
     // ---- por fuera: cintones, portas con sus cañones, tajamar con mascarón, garitas y espejo tallado ----
-    { const oro = D.mat('oro' + n, { color: resto ? 0x6a5a3c : 0xb58a3c, rug: .42, metal: .55 }), negro = D.mat('hueco', { color: 0x050404, rug: 1, uso: 0 }), forro = D.mat('forro' + n, { color: resto ? 0x4a2a22 : corona ? 0xb8a888 : 0x6a1c16, rug: .8 });
+    { const oro = D.mat('oro' + n, { color: resto ? 0x6a5a3c : 0xc08f3a, rug: .4, metal: .45, uso: [1.1, .22, .16, 0] }), negro = D.mat('hueco', { color: 0x050404, rug: 1, uso: 0 }), forro = D.mat('forro' + n, { color: resto ? 0x4a2a22 : corona ? 0xb8a888 : 0x6a1c16, rug: .8 });
       const linea = (mat, fy, gr, z0, z1, m = 44, sale = 0) => { for (const l of [-1, 1]) for (let i = 0; i < m; i++) { const a = D.mez(z0, z1, i / m), b = D.mez(z0, z1, (i + 1) / m), p = z => { const y = fy(z); return D.v3(l * (costado(y, z) + sale), y, z); }; T.viga(mat, p(a), p(b), gr); } };
       const arco = z => .55 * Math.pow(Math.max(0, -z / LAR), 3) + .5 * Math.pow(D.lim((z - 3) / 10.6), 1.7);
       linea(osc, z => -.02 + arco(z), .11, -13.1, 13.4); linea(osc, z => -1.85 + arco(z) * .8, .12, -12.6, 13.4); linea(osc, z => -.42 + arco(z), .06, -13, 13.4, 34); linea(oro, z => borda(z) - .2, .035, -13.1, 13.4, 60, .01); linea(oro, z => .32 + arco(z), .028, -13, 13.4, 40, .01);
