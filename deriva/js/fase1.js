@@ -63,7 +63,7 @@ const ro = D.lim((W.ant ?? 0) - an.x, -1, 1) / Math.max(dt, .004); W.ant = an.x;
     D.cosasBordo(W, { historia: true });
     D.cosa(W, { p: D.v3(0, 1.25, 1.6), t: () => B.velas ? 'Recoger las velas' : 'Soltar las velas', r: 1.9, si: () => !B.tormenta && !(J.z > 1.6 && Math.abs(J.x) < .5 && J.pitch > .18), f: () => { B.velas = B.velas ? 0 : 1; A.vela(); A.cuerda(); velasOk = true; } });
     D.cosa(W, { p: D.v3(0, 1.95, 2.05), t: () => W.fCub.on ? 'Apagar el farol' : 'Encender el farol', r: 2.1, si: () => !B.tormenta, f: () => { W.enciende(!W.fCub.on); W.fCub.on ? A.llama() : A.apaga(); farolOk = farolOk || !!W.fCub.on; } });
-    D.cosa(W, { p: D.v3(0, 2.1, -8), t: 'Tocar la campana', r: 1.8, f: () => A.campana() }); luzTimon(W);
+    luzTimon(W);
     D.cosa(W, { p: D.v3(-.78, .9, 9.95), t: 'Coger el astrolabio', r: 2, si: () => W.astro.visible, f: () => { W.astro.visible = false; O.da('astrolabio'); A.metal(); UI.nota('<b>Morral</b>Astrolabio. Su aguja busca la isla'); } });
     D.destino = () => ({ x: -Math.sin(B.azIsla) * 900, z: -Math.cos(B.azIsla) * 900 }); D.cosa(W, { p: D.v3(.45, 1.65, 9.5), t: 'Descolgar el farolillo', r: 1.9, si: () => !O.tiene.farol && J.y < 1.5, f: () => { O.da('farol'); A.coge(); UI.nota('<b>Morral</b>Farol de aceite'); O.saca('farol'); } });
     const mapa = D.cosa(W, { p: D.v3(.05, .9, 9.6), t: 'Estudiar el mapa', r: 2.2, si: () => J.y < 1.5 && !B.tormenta, f: () => { mapaAb = true; W.aLaMesa(() => UI.abreMapa(B.av || 0, B.puede ? () => { B.avanza = true; UI.cierra(); } : () => UI.nota('Antes, las velas sueltas y la proa en su rumbo'))); } });
