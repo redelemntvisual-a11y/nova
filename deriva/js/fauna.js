@@ -14,7 +14,7 @@
       #ifdef USE_INSTANCING
        mvPosition = instanceMatrix * mvPosition;
       #endif
-      vec4 wp_ = modelMatrix * mvPosition; vHu = uSup - wp_.y; if(cameraPosition.y < uSup) vHu = 0.; if(vHu > 0.){ float t_ = (cameraPosition.y - uSup) / (cameraPosition.y - wp_.y); wp_.xyz = cameraPosition + (wp_.xyz - cameraPosition) * t_ * (.94 + .05 * (1. - t_)); } mvPosition = viewMatrix * wp_; gl_Position = projectionMatrix * mvPosition;`); };
+      vec4 wp_ = modelMatrix * mvPosition; vHu = uSup - wp_.y; if(cameraPosition.y < uSup) vHu = 0.; if(vHu > 0.){ float ra_ = (cameraPosition.y - wp_.y) / distance(cameraPosition, wp_.xyz); /* a ras de agua no se ve lo de abajo */ float tu_ = vHu * clamp(.34 / max(ra_, .01), 1., 14.); float t_ = (cameraPosition.y - uSup) / (cameraPosition.y - wp_.y); wp_.xyz = cameraPosition + (wp_.xyz - cameraPosition) * t_ * (.94 + .05 * (1. - t_)); vHu = tu_; } mvPosition = viewMatrix * wp_; gl_Position = projectionMatrix * mvPosition;`); };
     m.u = u; return m;
   };
 
@@ -82,7 +82,7 @@
       if (this.ocupado) return; this.ocupado = true; const W = this.W, T = W.T, dos = this.ult && U.t.value - this.ult < 50; this.ult = U.t.value; this.est = 'ronda'; this.den = 0; this.dejar = 6; A.golpe(); A.chapuzon(); J.temblor = 2.6; D.juego.roc = 1; D.imagenFinal.color.set(0x6a0e0a); D.imagenFinal.golpe = .55; for (let i = 0; i < 22; i++) this.gotas.suelta(J.x + az(-.6, .6), .3, J.z + az(-.6, .6), { vx: az(-2, 2), vy: az(1.5, 4.5), vz: az(-2, 2), vida: 1, tam: .3, crece: 2.6, op: .6, grav: 7 }); t.yaw += 2.6;
       // el empujón te devuelve a la orilla
       let b = -99, d = [0, -1]; for (let i = 0; i < 16; i++) { const a = i * .3927, h = T.alto(J.x + Math.cos(a) * 4, J.z + Math.sin(a) * 4); if (h > b && h < 2) { b = h; d = [Math.cos(a), Math.sin(a)]; } } const m = D.mundo; let ant = 0;
-      if (!dos) { await D.anima(.8, k => { const p = (k - ant) * 4.2; ant = k; const x = J.x + d[0] * p, z = J.z + d[1] * p; if (D.mundo === m && !W.choca(x, z, J.y)) { J.x = x; J.z = z; } D.imagenFinal.golpe = .55 * (1 - k); }); }
+      if (!dos) { await D.anima(1, k => { const p = T.alto(J.x, J.z) > -.3 ? 0 : (k - ant) * 9; ant = k; const x = J.x + d[0] * p, z = J.z + d[1] * p; if (D.mundo === m && !W.choca(x, z, J.y)) { J.x = x; J.z = z; } D.imagenFinal.golpe = .55 * (1 - k); }); }
       else { J.libre = false; await D.funde(0, .5); D.imagenFinal.golpe = 0; let x = J.x, z = J.z; for (let i = 0; i < 60 && T.alto(x, z) < .7; i++) { x += d[0] * .5; z += d[1] * .5; } if (W.choca(x, z, T.alto(x, z))) { x = -6; z = 74; } J.pon(x, z, J.yaw); await D.dormir(1); await D.funde(1, 1.4); J.libre = true; }
       D.imagenFinal.golpe = 0; D.imagenFinal.color.set(0); D.anota('tiburon'); D.dice('', dos ? 'Dos veces. A la tercera se queda con la bota y con lo de dentro.' : 'Dientes. El mar también tiene guardianes.'); this.ocupado = false;
     }
