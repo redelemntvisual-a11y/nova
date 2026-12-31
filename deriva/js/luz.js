@@ -19,7 +19,7 @@
    float ruidoP_(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }`;
 
   L.crea = (ren, A, mat, pasa, rt) => {
-    const px = () => ({ value: new THREE.Vector2() }), v = x => ({ value: x }), G = 'uniform sampler2D dep; uniform vec4 pr; float zl(float d){ return pr.z * pr.w / (pr.w - d * (pr.w - pr.z)); } vec3 vista(vec2 q){ float z = zl(textureLod(dep, q, 0.).r); return vec3((q * 2. - 1.) / pr.xy * z, -z); } float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }\n';
+    const px = () => ({ value: new THREE.Vector2() }), v = x => ({ value: x }), G = 'uniform sampler2D dep; uniform vec4 pr; float zl(float d){ return pr.z * pr.w / (pr.w - d * (pr.w - pr.z)); } vec3 vista(vec2 q){ vec2 tz_ = vec2(textureSize(dep, 0)); q = (floor(q * tz_) + .5) / tz_; /* la profundidad es la de ese punto exacto, no la del vecino: si no, salen rayas verticales tenues en lo cercano */ float z = zl(textureLod(dep, q, 0.).r); return vec3((q * 2. - 1.) / pr.xy * z, -z); } float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }\n';
     const pr = new THREE.Vector4(); // escalas de la proyección, plano cercano y lejano
     const copia = mat(G + 'uniform sampler2D a; void main(){ float z = zl(textureLod(dep, u, 0.).r); gl_FragColor = vec4(min(texture2D(a, u).rgb, vec3(30.)), z > 4500. ? 9999. : z); }', { a: v(null), dep: v(null), pr: v(new THREE.Vector4()) });
     const ao = mat(G + `uniform vec3 sol; uniform float ks; void main(){ float d0 = textureLod(dep, u, 0.).r; float z = zl(d0); if(z > 90.){ gl_FragColor = vec4(1., 1., 0., z); return; }

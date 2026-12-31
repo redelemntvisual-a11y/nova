@@ -213,6 +213,10 @@
       for (let k = 0; k <= n; k++) { const h = k / n * Math.PI * 2, cx = Math.cos(h), sx = Math.sin(h), nx = a.x * cx + b.x * sx, ny = a.y * cx + b.y * sx, nz = a.z * cx + b.z * sx; P.push(p.x + nx * r, p.y + ny * r, p.z + nz * r); N.push(nx, ny, nz); T.push(k / n * Math.PI * 2 * r * uvm, t * L * uvm); if (i < S && k < n) { const o = i * (n + 1) + k; I.push(o, o + 1, o + n + 1, o + 1, o + n + 2, o + n + 1); } } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I); return g; };
   // piedra: esfera de triángulos deformada, con caras planas en parte
+  // disco en anillos: con un abanico de triángulos de catorce metros, si la cámara cae justo en su borde salen puntos rotos
+  D.disco = (r, n) => new THREE.RingGeometry(0, r, n, Math.max(4, Math.round(r / 1.3)));
+  // y si aun así un punto sale roto, se queda en ese punto: sin esto el resplandor lo extendía como una mancha
+  THREE.ShaderChunk.dithering_fragment += '\n if(!(dot(abs(gl_FragColor.rgb), vec3(1.)) < 4000.)) gl_FragColor.rgb = vec3(0.);\n';
   D.roca = (semilla, det = 2, aplasta = .75) => { const g = new THREE.IcosahedronGeometry(1, det + (D.vegetal && det < 2 ? 0 : D.segun(2, 1, 0))), p = g.attributes.position, R = D.azar(semilla), ejes = Array.from({ length: 9 }, () => [new V3(R() - .5, R() - .5, R() - .5).normalize(), R.en(.62, .95)]);
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); let k = 1; for (const [e, d] of ejes) { const s = v.dot(e); if (s * k > d) k = d / s; } k *= 1 + (D.fbm(v.x * 2.2 + semilla, v.z * 2.2 + v.y * 1.7, 3) - .45) * .28; p.setXYZ(i, v.x * k, v.y * k * aplasta, v.z * k); } return D.alisa(g); };
   // normales suaves en geometría sin índices (junta los vértices que coinciden)
