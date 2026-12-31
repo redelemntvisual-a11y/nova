@@ -4,7 +4,7 @@
   const D = window.DERIVA, J = D.jugador, O = D.objetos, UI = D.ui, A = D.audio, hip = Math.hypot, v3 = D.v3;
   const HORAS = ['amanecer', 'dia', 'tarde', 'ocaso', 'crepusculo', 'noche'], NOM = ['Amanece', 'Mediodía', 'Media tarde', 'Se pone el sol', 'Última luz', 'Noche cerrada'], PX = .207, RITMO = 5.6;
   const ISLAS = [['San Telmo', 240, 690, 1.15], ['Las Hermanas', 420, 810, .75], ['Punta Triste', 560, 560, .55], ['Isla de la Sal', 160, 400, .9], ['La Ciega', 830, 730, .6]];
-  const L = D.libre = { on: false };
+  const L = D.libre = { on: false, ISLAS };
 
   const ambiente = () => { const n = D.mundo.nombre, h = L.h, no = h >= 4, ll = n !== 'templo' && (agOn || D.cielo.lluvia > .02) && A.quiere ? A.quiere.lluvia || 0 : 0; if (n === 'barco') A.ambiente({ mar: .5, viento: .16, crujido: .5, aves: no ? 0 : .3 }); else if (n === 'isla') A.ambiente({ orilla: .5, mar: .12, viento: .1, aves: no ? 0 : .9, grillos: no ? .5 : 0, selva: .3 }); else A.ambiente({ cueva: .6, cascada: .06 }); if (ll) A.nivel('lluvia', ll, 1); /* cambiar la hora no calla el chubasco */ };
   const hora = (h, s = 0) => { L.h = h; L.th = 0; { const W = D.mundos.barco, on = h === 3 || h === 4 ? 1 : h === 1 ? 0 : -1; if (on >= 0) W.enciende(on); } if (D.mundo.nombre !== 'templo') { D.cielo.pon(HORAS[h], s); D.anima(Math.max(.1, s), k => { D.mar.bio = D.mez(D.mar.bio, h === 5 ? (L.corona ? .8 : .35) : 0, k); }); ambiente(); } };
@@ -83,14 +83,15 @@
   // con sorpresas, de noche hay ojos entre los árboles
   const sombras = dt => { const W = D.mundos.isla, no = L.sor && L.h >= 4; if (no && !L.ac) { L.ac = new D.Acecho(W, 4, { rmin: 10, rmax: 20 }); L.ac.golpe = D.isla2.golpe; D.isla2.ac = L.ac; } if (!L.ac) return; L.ac.on = no && D.costa(J.x, J.z) > 12; L.ac.paso(dt); if (!no && !L.ac.L.some(g => g.g.visible)) { A.silencio(false); L.ac.quita(); L.ac = null; } };
 
-  L.fin = () => { L.ac = null; A.silencio(false); vuelveCasco(); if (!L.on) return; L.on = false; { const W = D.mundos.isla; W.tope = undefined; W.buque = null; } if (agL) { agL = 0; D.cielo.lluvia = 0; } agOn = false; agT = 150; D.tick = null; D.navega = null; D.mundos.barco.duerme = null; D.sinFieras = D.sinTiburon = false; for (const n of ['barco', 'isla']) { const f = D.mundos[n].fauna; f.sinMega = f.embiste = false; } if (L.isl) L.isl.forEach(o => { o.visible = false; }); };
+  L.fin = () => { L.ac = null; A.silencio(false); vuelveCasco(); D.busca.fin(); if (!L.on) return; L.on = false; { const W = D.mundos.isla; W.tope = undefined; W.buque = null; } if (agL) { agL = 0; D.cielo.lluvia = 0; } agOn = false; agT = 150; D.tick = null; D.navega = null; D.mundos.barco.duerme = null; D.sinFieras = D.sinTiburon = false; for (const n of ['barco', 'isla']) { const f = D.mundos[n].fauna; f.sinMega = f.embiste = false; } if (L.isl) L.isl.forEach(o => { o.visible = false; }); };
   D.fases.libre = async () => {
     Object.assign(L, { on: true, px: -2700, pz: 1500, h: 2, th: 0, te: 40, ne: 0, ocup: false, sor: false, corona: false, fondea: false, vista: false, piso: false, toca: '', vt: 75, vd: null, nv: 0, trapo: 0, tTr: 0, born: 0, ojoN: '', ojoV: '', ojoT: 0 }); D.B.rumbo = -.75; D.B.velas = D.B.izado = 0;
     D.navega = { enMapa: () => [930 + L.px * PX, 300 + L.pz * PX] }; D.destino = () => D.mundo.nombre === 'barco' ? { x: -L.px, z: -L.pz } : { x: D.LUG.templo[0], z: D.LUG.templo[1] };
     if (!D.partida.diario.length) O.quita('diario');
-    barco(D.mundos.barco); isla(D.mundos.isla); templo(D.mundos.templo); await alBarco(false); J.libre = false; J.mira = true; D.sinFieras = true; calma();
-    D.tick = dt => { if (!L.on) return; const n = D.mundo.nombre; if (n === 'barco') { mar(dt); sorpresas(dt); } if (n === 'isla') sombras(dt); else if (L.ac) { A.silencio(false); L.ac.quita(); L.ac = null; } /* al irse de la isla, el acecho y su frío se quedan en ella */ chubasco(dt, n === 'isla'); if ((L.th += dt) > 170 && !D.mundos.barco.cal && !L.ocup && n !== 'templo') hora((L.h + 1) % 6, 50); if (n === 'templo' && J.z > 24.6 && J.libre) saleTemplo(); };
+    barco(D.mundos.barco); isla(D.mundos.isla); templo(D.mundos.templo); D.busca.empieza(); await alBarco(false); J.libre = false; J.mira = true; D.sinFieras = true; calma();
+    D.tick = dt => { if (!L.on) return; const n = D.mundo.nombre; if (n === 'barco') { mar(dt); D.busca.mar(dt); sorpresas(dt); } D.busca.paso(dt); if (n === 'isla') sombras(dt); else if (L.ac) { A.silencio(false); L.ac.quita(); L.ac = null; } /* al irse de la isla, el acecho y su frío se quedan en ella */ chubasco(dt, n === 'isla'); if ((L.th += dt) > 170 && !D.mundos.barco.cal && !L.ocup && n !== 'templo') hora((L.h + 1) % 6, 50); if (n === 'templo' && J.z > 24.6 && J.libre) saleTemplo(); };
     D.funde(1, 3); await UI.cartel('Mar abierto', 'Exploración', 3.2); D.objetivo('¿Cómo quieres el mar?'); L.sor = (await D.elige('Con sorpresas: tormentas, el megalodón y lo que haya debajo', 'En calma: solo el viento, la isla y yo')) === 0; D.sinFieras = !L.sor; calma(); J.libre = true;
     D.objetivo('Suelta las velas en el palo mayor y pon rumbo a donde quieras. La aguja del astrolabio busca la isla');
+    { const s = D.busca.st(); if (s.f === 'ini') UI.nota('<b>Alguien ha dejado algo</b>Una botella lacrada y una pala, sobre los cajones de estribor', 9); else if (s.cl) UI.nota('<b>Sigue la busca</b>La pista del tesoro está en el morral', 7); else if (s.f === 'cofre') UI.nota('<b>Queda un cofre por abrir</b>Está donde lo dejaste', 7); }
   };
 })();
