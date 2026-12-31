@@ -54,3 +54,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* el aire que queda bajo el agua */
 .pecho { left: 50%; bottom: 7%; width: 190px; height: 4px; margin-left: -95px; border-radius: 3px; background: rgba(233, 220, 192, .22); opacity: 0; transition: opacity .5s; } .pecho.ve { opacity: 1; } .pecho i { display: block; height: 100%; border-radius: 3px; background: #a8e6ea; transform-origin: left; } .pecho.poco i { background: var(--ascua); } .cine .pecho { opacity: 0; }
+/* bajo el agua no se leen los encargos de cubierta; la barra del aire, en vertical, por encima de los mandos */
+.buceando .objetivo { opacity: 0; transition-duration: .3s; } .acoso .objetivo { opacity: 0; }
+@media (orientation: portrait) { .tactil .pecho { bottom: 222px; width: 150px; margin-left: -75px; } }

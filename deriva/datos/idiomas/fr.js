@@ -13,7 +13,7 @@
 "Los viejos del puerto cuentan que en lo hondo hay un animal que colecciona barcos. Me reí con ellos. Pagué yo la ronda.\n\nTiene los ojos como platos de cobre y mira como quien lee. Le metí dos balas y me devolvió el mar entero, negro. No dibujaré nada en ese punto de la carta. Ni un monstruo. Que pregunten.": "Les vieux du port racontent qu'il y a dans les profondeurs une bête qui collectionne les navires. J'ai ri avec eux. J'ai payé la tournée.\n\nElle a des yeux comme des plats de cuivre et regarde comme on lit. Je lui ai mis deux boulets et elle m'a rendu la mer entière, noire. Je ne dessinerai rien à cet endroit de la carte. Pas même un monstre. Qu'ils demandent.",
 "Dientes": "Des dents",
 "En la orilla": "Au bord de l'eau",
-"Me he metido más allá de la cintura y el mar me ha mordido.\n\nHay que ver qué educación la suya: primero enseña la aleta.": "Je suis entré plus haut que la taille et la mer m'a mordu.\n\nQuelle éducation : elle montre d'abord l'aileron.",
+"Me he metido en el agua y el mar me ha mordido.\n\nHay que ver qué educación la suya: primero enseña la aleta.": "Je suis entré dans l'eau et la mer m'a mordu.\n\nQuelle éducation : elle montre d'abord l'aileron.",
 "La boca": "La gueule",
 "Sin fecha": "Sans date",
 "Hay un tiburón que se come a los tiburones. Es más largo que mi bote y más viejo que mi oficio.\n\nMe tragó la noche y me devolvió entero. No sé qué trato han hecho entre ellos, pero yo no vuelvo a nadar donde no veo el fondo.": "Il y a un requin qui mange les requins. Il est plus long que mon canot et plus vieux que mon métier.\n\nLa nuit m'a avalé et m'a rendu entier. Je ne sais quel marché ils ont conclu, mais je ne nagerai plus là où je ne vois pas le fond.",
@@ -780,5 +780,12 @@
 "Con la brújula en la mano, púlsala donde empiece la cuenta. Anda recto y mira los pasos.": "Boussole en main, actionne-la là où commence le compte. Marche droit et surveille les pas.",
 "Cava con la pala. Si suena a hueco, lo tienes a pocos pasos.": "Creuse à la pelle. Si ça sonne creux, c'est à quelques pas.",
 "El cofre pesa: a cuestas no se corre. Déjalo en el suelo si te hacen falta las manos.": "Le coffre pèse : on ne court pas avec. Pose-le si tu as besoin de tes mains.",
-"Se abre a bordo, con la llave del camarote. Dentro viene la pista siguiente, o el aviso de una botella con banderín camino de otra isla.": "Il s'ouvre à bord, avec la clef de la cabine. Dedans se trouve l'indice suivant, ou l'avis d'une bouteille à fanion en route vers une autre île."
+"Se abre a bordo, con la llave del camarote. Dentro viene la pista siguiente, o el aviso de una botella con banderín camino de otra isla.": "Il s'ouvre à bord, avec la clef de la cabine. Dedans se trouve l'indice suivant, ou l'avis d'une bouteille à fanion en route vers une autre île.",
+"<b>Te acechan</b>Rondan y amagan antes de morder. Al que venga de frente, golpéalo en el hocico": "<b>On te guette</b>Ils rôdent et feintent avant de mordre. Celui qui vient de face, frappe-le sur le museau",
+"<b>Te ha mordido</b>Vuelve al barco": "<b>Il t’a mordu</b>Retourne au bateau",
+"<b>Te ha mordido</b>Sal del agua": "<b>Il t’a mordu</b>Sors de l’eau",
+"Golpear en el hocico": "Frapper sur le museau",
+"En el agua": "Dans l’eau",
+"No recuerdo haber trepado. Los dientes sí los recuerdo.": "Je ne me souviens pas d’être remonté. Des dents, si.",
+"El mar me ha escupido en la arena. Debo de saber mal.": "La mer m’a recraché sur le sable. Je dois avoir mauvais goût."
 };

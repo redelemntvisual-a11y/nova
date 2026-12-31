@@ -16,13 +16,13 @@
   // nadar: se flota con los ojos fuera; mirando hacia abajo, o con la tecla de bajar, se bucea. Dos ritmos, como en tierra
   J.empuje = (x, z, y) => { vx = x; vz = z; vy = y; };
   const nada = (dt, f, s, l, corre, ag, su) => {
-    const E = J.entrada, y0 = ag - 1.36, sy = Math.sin(J.yaw), cy = Math.cos(J.yaw), v = (corre ? 4.2 : 1.9) * (J.lento > 1 ? 1 : J.lento), sp = Math.sin(J.pitch), cp = J.buza ? Math.cos(J.pitch) : 1; let vt = 0; if (!J.nado) { J.nado = true; J.aire = false; vault = null; vy = Math.max(vy * .55, -5); J.buza = J.y < y0 - .3; }
+    const E = J.entrada, y0 = ag - 1.36, sy = Math.sin(J.yaw), cy = Math.cos(J.yaw), v = (corre ? 4.2 : 1.9) * (J.lento > 1 ? 1 : J.lento), sp = Math.sin(J.pitch), cp = J.buza ? Math.cos(J.pitch) : 1; let vt = 0; if (!J.nado) { const g = -vy; J.nado = true; J.aire = false; vault = null; vy = Math.max(vy * .62, -6); J.buza = J.y < y0 - .3 || g > 3; if (g > 2.5) { J.kb = Math.max(J.kb, .9); J.alEntrar(g); } } /* quien cae, se hunde con lo que traía; el agua lo frena */
     if (J.buza) vt = sp * f * v; else if (f > 0 && J.pitch < -.55) vt = sp * v; if (J.libre) { if (E.baja) vt -= v * .8; if (E.sube) vt += v * .8; } const quieto = Math.abs(vt) < .05; if (J.buza && quieto) vt = y0 - J.y < .8 ? .9 : l ? .05 : .3; if (J.pecho <= 0) vt = Math.max(vt, 2.2);
     const k = 1 - Math.exp(-dt * 2.8), ux = (-sy * f * cp + cy * s) * v, uz = (-cy * f * cp - sy * s) * v; vx += (ux - vx) * k; vz += (uz - vz) * k; vy += (vt - vy) * k; const ax = J.x, az = J.z, n = Math.ceil(Math.hypot(vx, vz) * dt / .12) || 1; for (let i = 0; i < n; i++) da(vx * dt / n, vz * dt / n);
     if (!J.buza && vt < -.1) J.buza = true; if (J.buza) { J.y += vy * dt; if (J.y >= y0 && vy >= 0) { J.buza = false; vy = 0; } } else { J.y += (y0 - J.y) * (1 - Math.exp(-dt * 6)); vy = 0; } if (J.y < su + .05) { J.y = su + .05; vy = Math.max(vy, 0); }
     const d = Math.hypot(J.x - ax, J.z - az); J.vel = d / Math.max(dt, 1e-4); J.bob = D.hacia(J.bob, l ? .8 : .25, 4, dt); J.fase += dt * (corre ? 3.4 : l ? 2 : 1); if ((braza += dt * (l ? corre ? 1.5 : .8 : 0)) > 1) { braza = 0; J.alBracear(J.buza); } dip *= Math.exp(-dt * 7); E.salta = false;
   };
-  J.alBracear = () => {};
+  J.alBracear = () => {}; J.alEntrar = () => {}; J.cae = v => { vy = -v; };
   J.paso = dt => {
     M = D.mundo; if (J.guiado) return; let { f, s, corre } = J.entrada, l = Math.hypot(f, s); if (l < .08 || !J.libre) f = s = l = 0; if (l > 1) { f /= l; s /= l; l = 1; }
     corre = corre && l > .5 && J.aguante > (J.corre ? 0 : .15); J.corre = corre; J.aguante = D.lim(J.aguante + dt * (corre ? -.04 : .16));
@@ -34,7 +34,7 @@
     if (J.entrada.salta) { J.entrada.salta = false; if (J.libre && !J.aire) { const a = l ? Math.atan2(uz, ux) : Math.atan2(-cy, -sy), x = Math.cos(a), z = Math.sin(a), h = tapia(x, z); J.aire = true; vy = h ? Math.max(4.3, Math.sqrt(20.8 * (h + .3))) : 4.3; if (h) { vault = { x, z, t: 1.3, v: corre ? 3.6 : 2.5 }; J.alSaltar(h); } } }
     dip *= Math.exp(-dt * 7); const su = M.alto(J.x, J.z, J.y);
     if (!J.aire) { if (su < J.y - .6) { J.aire = true; vy = 0; } else J.y += (su - J.y) * (1 - Math.exp(-dt * 16)); }
-    if (J.aire) { vy -= 10.4 * dt; const ny = J.y + vy * dt; if (vy > 0 && M.choca(J.x, J.z, ny) && !M.choca(J.x, J.z, J.y)) vy = 0; /* techo */ else J.y = ny; if (vy < 0 && J.y <= su) { const c = -vy; J.y = su; J.aire = false; vy = 0; dip = Math.min(.34, c * .032); J.alCaer(c); } }
+    if (J.aire) { vy -= 10.4 * dt; if (vy < -2.5 && J.y > ag && J.y + vy * dt <= ag) J.alEntrar(-vy); const ny = J.y + vy * dt; if (vy > 0 && M.choca(J.x, J.z, ny) && !M.choca(J.x, J.z, J.y)) vy = 0; /* techo */ else J.y = ny; if (vy < 0 && J.y <= su) { const c = -vy; J.y = su; J.aire = false; vy = 0; dip = Math.min(.34, c * .032); J.alCaer(c); } }
   };
   // la cámara: balanceo del paso, golpe al caer y temblores
   const e = new THREE.Euler(0, 0, 0, 'YXZ');

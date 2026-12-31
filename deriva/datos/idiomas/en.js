@@ -13,7 +13,7 @@
 "Los viejos del puerto cuentan que en lo hondo hay un animal que colecciona barcos. Me reí con ellos. Pagué yo la ronda.\n\nTiene los ojos como platos de cobre y mira como quien lee. Le metí dos balas y me devolvió el mar entero, negro. No dibujaré nada en ese punto de la carta. Ni un monstruo. Que pregunten.": "The old men in port say there is a beast in the deep that collects ships. I laughed with them. I bought the round.\n\nIts eyes are like copper plates and it looks at you the way one reads. I put two shots in it and it gave me back the whole sea, black. I will draw nothing at that point on the chart. Not even a monster. Let them ask.",
 "Dientes": "Teeth",
 "En la orilla": "At the shore",
-"Me he metido más allá de la cintura y el mar me ha mordido.\n\nHay que ver qué educación la suya: primero enseña la aleta.": "I waded in past my waist and the sea bit me.\n\nSuch good manners it has: first it shows you the fin.",
+"Me he metido en el agua y el mar me ha mordido.\n\nHay que ver qué educación la suya: primero enseña la aleta.": "I went into the water and the sea bit me.\n\nSuch good manners it has: first it shows you the fin.",
 "La boca": "The mouth",
 "Sin fecha": "Undated",
 "Hay un tiburón que se come a los tiburones. Es más largo que mi bote y más viejo que mi oficio.\n\nMe tragó la noche y me devolvió entero. No sé qué trato han hecho entre ellos, pero yo no vuelvo a nadar donde no veo el fondo.": "There is a shark that eats sharks. It is longer than my boat and older than my trade.\n\nThe night swallowed me and gave me back whole. I don't know what bargain those two struck, but I will not swim again where I cannot see the bottom.",
@@ -780,5 +780,12 @@
 "Con la brújula en la mano, púlsala donde empiece la cuenta. Anda recto y mira los pasos.": "With the compass in hand, press it where the count begins. Walk straight and watch the paces.",
 "Cava con la pala. Si suena a hueco, lo tienes a pocos pasos.": "Dig with the shovel. If it sounds hollow, it is a few paces away.",
 "El cofre pesa: a cuestas no se corre. Déjalo en el suelo si te hacen falta las manos.": "The chest is heavy: you cannot run with it. Set it down if you need your hands.",
-"Se abre a bordo, con la llave del camarote. Dentro viene la pista siguiente, o el aviso de una botella con banderín camino de otra isla.": "It opens aboard, with the cabin key. Inside comes the next clue, or word of a bottle with a pennant on the way to another island."
+"Se abre a bordo, con la llave del camarote. Dentro viene la pista siguiente, o el aviso de una botella con banderín camino de otra isla.": "It opens aboard, with the cabin key. Inside comes the next clue, or word of a bottle with a pennant on the way to another island.",
+"<b>Te acechan</b>Rondan y amagan antes de morder. Al que venga de frente, golpéalo en el hocico": "<b>You are being stalked</b>They circle and feint before they bite. If one comes at you head-on, hit it on the snout",
+"<b>Te ha mordido</b>Vuelve al barco": "<b>It bit you</b>Get back to the ship",
+"<b>Te ha mordido</b>Sal del agua": "<b>It bit you</b>Get out of the water",
+"Golpear en el hocico": "Hit it on the snout",
+"En el agua": "In the water",
+"No recuerdo haber trepado. Los dientes sí los recuerdo.": "I don’t remember climbing back. The teeth I do remember.",
+"El mar me ha escupido en la arena. Debo de saber mal.": "The sea has spat me out on the sand. I must taste bad."
 };
