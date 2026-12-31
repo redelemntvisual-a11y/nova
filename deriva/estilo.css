@@ -8,7 +8,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .mira { left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: rgba(255, 246, 226, .55); box-shadow: 0 0 5px rgba(0, 0, 0, .5); transition: opacity .3s, transform .2s; opacity: 0; }
 .jugando .mira { opacity: 1; } .cine .mira, .lente .mira { opacity: 0; } .foco .mira { transform: scale(2); }
 .aviso { left: 50%; top: 58%; transform: translate(-50%, 6px); opacity: 0; transition: opacity .18s, transform .18s; display: flex; align-items: center; gap: 12px; white-space: nowrap; text-shadow: 0 1px 8px #000, 0 0 2px #000; font-size: 21px; }
-.aviso.ve { opacity: 1; transform: translate(-50%, 0); }
+.aviso.ve { opacity: 1; transform: translate(-50%, 0); } .aviso.bajo { top: 82%; }
 .aviso b { min-width: 30px; height: 30px; padding: 0 7px; line-height: 27px; text-align: center; border: 1.5px solid var(--papel); border-radius: 50px; font-weight: 400; font-size: 18px; background: rgba(8, 8, 12, .4); }
 .aviso i { position: absolute; left: 0; right: 0; bottom: -9px; height: 2px; background: var(--ascua); transform: scaleX(0); transform-origin: left; }
 .sub { left: 50%; bottom: 9.5%; width: min(860px, 88vw); transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity .22s; text-shadow: 0 1px 3px #000, 0 2px 16px #000, 0 0 40px rgba(0, 0, 0, .7); }
