@@ -45,7 +45,7 @@
     if (!L.vista && B.dist < 2100) { L.vista = true; UI.nota('<b>Tierra</b>Una costa que no sale en ninguna carta'); }
     // el viento rola cada pocos minutos: la bandera lo canta y las velas hay que volver a orientarlas
     if (!L.ocup && !W.cal && (L.vt -= dt) < 0) { L.vt = 120 + Math.random() * 90; L.vd = B.viento + (Math.random() < .5 ? -1 : 1) * (.7 + Math.random() * .9); const w = D.difAng(B.rumbo, L.vd), a = Math.abs(w); A.vela(); UI.nota(L.nv++ ? a < .8 ? '<b>Rola el viento</b>Ahora entra por la popa: a correr' : a > 2.35 ? '<b>Rola el viento</b>Ahora entra por la proa: se andará menos' : w < 0 ? '<b>Rola el viento</b>Ahora entra por babor' : '<b>Rola el viento</b>Ahora entra por estribor' : '<b>Rola el viento</b>Mira la bandera y orienta las velas en los cabos de la borda', 6); }
-    if (!L.trapo && (B.izado || 0) > .8 && (B.lleno ?? 1) < .35 && !L.ocup && !D.modo) { if ((L.tTr += dt) > 14) { L.trapo = 1; UI.nota('<b>El trapo flamea</b>Oriéntalo en los cabos de la borda y el barco andará más', 7); } } else L.tTr = 0;
+    if (!L.trapo && (B.izado || 0) > .8 && (B.lleno ?? 1) < .35 && !L.ocup && !W.cal && !(D.modo && D.modo.cabos)) { if ((L.tTr += dt) > 14) { L.trapo = 1; UI.nota('<b>El trapo flamea</b>Oriéntalo en los cabos de la borda y el barco andará más', 7); } } else L.tTr = 0;
     if (L.vd !== null) { const d = D.difAng(B.viento, L.vd); B.viento += D.lim(d, -dt * .07, dt * .07); if (Math.abs(d) < .002) L.vd = null; }
     if (B.borneo) { B.borneo = false; if (!L.born) { L.born = 1; UI.nota('<b>Ancla al fondo</b>El barco bornea sobre la cadena: así se vira en seco', 6); } }
     // por el catalejo, cada isla dice su nombre y a cuánto queda
