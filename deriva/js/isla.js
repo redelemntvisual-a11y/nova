@@ -170,6 +170,8 @@
       for (const t of tandas) { const { M, E, ms, cer } = t; let a = 0, l = 0; for (let i = 0; i < t.n; i++) { const e = i * 4, x = E[e], y = E[e + 1], z = E[e + 2], r = E[e + 3], dx = x - cu.x, dz = z - cu.z, d = Math.sqrt(dx * dx + dz * dz); if (cer && d > cer) continue; let ve = true; const m = r + 1 + d * .05; for (let p = 0; p < 4; p++) { const q = P[p]; if (q.normal.x * x + q.normal.y * y + q.normal.z * z + q.constant < -m) { ve = false; break; } } if (!ve && (cer || d > rs)) continue; const lejos = ms[0][1] && d > 38 + r, s = M.subarray(i * 16, i * 16 + 16); if (lejos) { ms[0][1].instanceMatrix.array.set(s, l++ * 16); } else { ms[0][0].instanceMatrix.array.set(s, a++ * 16); } }
         ms.forEach(([o, ol], k) => { if (k) o.instanceMatrix.array.set(ms[0][0].instanceMatrix.array.subarray(0, a * 16)); o.count = a; o.visible = a > 0; o.instanceMatrix.clearUpdateRanges?.(); o.instanceMatrix.addUpdateRange?.(0, a * 16); o.instanceMatrix.needsUpdate = true; if (ol && !k) { ol.count = l; ol.visible = l > 0; ol.instanceMatrix.clearUpdateRanges?.(); ol.instanceMatrix.addUpdateRange?.(0, l * 16); ol.instanceMatrix.needsUpdate = true; } }); } };
     W.recorta = recorta;
+    // la pala arranca las matas que hay donde cava: si no, taparían el hoyo y el cofre
+    W.arranca = (x, z, r = .8) => { let n = 0; for (const { E, n: N, cer } of tandas) if (cer) for (let i = 0; i < N; i++) { const e = i * 4; if (E[e + 1] < -900 || Math.hypot(E[e] - x, E[e + 2] - z) > r + E[e + 3] * .5) continue; E[e + 1] = -999; n++; } if (n) cp.set(1e9, 0, 0); return n; };
 
     // ---- lugares ----
     const O = {}; lugares(W, T, O); W.o = O; await pro(.66);
