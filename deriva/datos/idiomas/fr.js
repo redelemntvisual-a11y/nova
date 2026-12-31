@@ -628,5 +628,21 @@
 "Música": "Musique",
 "Mar y viento": "Mer et vent",
 "Efectos": "Effets",
-"<b>Pantalla completa</b>Aquí no se puede abrir sola. Pulsa F11, o abre el juego en su propia pestaña": "<b>Plein écran</b>Impossible de l'ouvrir tout seul ici. Appuyez sur F11, ou ouvrez le jeu dans son propre onglet"
+"<b>Pantalla completa</b>Aquí no se puede abrir sola. Pulsa F11, o abre el juego en su propia pestaña": "<b>Plein écran</b>Impossible de l'ouvrir tout seul ici. Appuyez sur F11, ou ouvrez le jeu dans son propre onglet",
+"<b>Rola el viento</b>Ahora entra por la popa: a correr": "<b>Le vent tourne</b>Il vient de l'arrière : laisse courir",
+"<b>Rola el viento</b>Ahora entra por la proa: se andará menos": "<b>Le vent tourne</b>Il vient de l'avant : on avancera moins",
+"<b>Rola el viento</b>Ahora entra por babor": "<b>Le vent tourne</b>Il vient maintenant de bâbord",
+"<b>Rola el viento</b>Ahora entra por estribor": "<b>Le vent tourne</b>Il vient maintenant de tribord",
+"<b>Rola el viento</b>Mira la bandera y orienta las velas en los cabos de la borda": "<b>Le vent tourne</b>Regarde le pavillon et oriente les voiles aux cordages du bord",
+"<b>Ancla al fondo</b>El barco bornea sobre la cadena: así se vira en seco": "<b>Ancre au fond</b>Le navire évite sur sa chaîne : c'est ainsi qu'on vire sur place",
+"Tierra sin nombre": "Terre sans nom",
+"<b>{}</b>A menos de una legua": "<b>{}</b>À moins d'une lieue",
+"<b>{}</b>A una legua": "<b>{}</b>À une lieue",
+"<b>{}</b>A unas {} leguas": "<b>{}</b>À environ {} lieues",
+"<b>¡Racha!</b>Tanto trapo atraviesa el barco. Arría velas": "<b>Rafale !</b>Trop de toile met le navire en travers. Affale les voiles",
+"<b>Amaina</b>Ni una gota en la bodega, pero el rumbo se fue con las rachas": "<b>Ça se calme</b>Pas une goutte dans la cale, mais les rafales ont emporté le cap",
+"Velas llenas: así se anda. W y S: izar o arriar. Soltar los cabos": "Voiles pleines : voilà comme on file. W et S : hisser ou affaler. Lâcher les cordages",
+"El trapo flamea: oriéntalo con D. Soltar los cabos": "La toile faseye : oriente-la avec D. Lâcher les cordages",
+"El trapo flamea: oriéntalo con A. Soltar los cabos": "La toile faseye : oriente-la avec A. Lâcher les cordages",
+"<b>El trapo flamea</b>Oriéntalo en los cabos de la borda y el barco andará más": "<b>La toile faseye</b>Oriente-la aux cordages du bord et le navire filera mieux"
 };

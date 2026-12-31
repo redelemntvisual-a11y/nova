@@ -628,5 +628,21 @@
 "Música": "Music",
 "Mar y viento": "Sea and wind",
 "Efectos": "Effects",
-"<b>Pantalla completa</b>Aquí no se puede abrir sola. Pulsa F11, o abre el juego en su propia pestaña": "<b>Full screen</b>It can't open by itself here. Press F11, or open the game in its own tab"
+"<b>Pantalla completa</b>Aquí no se puede abrir sola. Pulsa F11, o abre el juego en su propia pestaña": "<b>Full screen</b>It can't open by itself here. Press F11, or open the game in its own tab",
+"<b>Rola el viento</b>Ahora entra por la popa: a correr": "<b>The wind shifts</b>It's astern now: run before it",
+"<b>Rola el viento</b>Ahora entra por la proa: se andará menos": "<b>The wind shifts</b>It's on the bow now: she'll make less way",
+"<b>Rola el viento</b>Ahora entra por babor": "<b>The wind shifts</b>It's coming over the port side now",
+"<b>Rola el viento</b>Ahora entra por estribor": "<b>The wind shifts</b>It's coming over the starboard side now",
+"<b>Rola el viento</b>Mira la bandera y orienta las velas en los cabos de la borda": "<b>The wind shifts</b>Watch the flag and trim the sails at the lines by the rail",
+"<b>Ancla al fondo</b>El barco bornea sobre la cadena: así se vira en seco": "<b>Anchor down</b>The ship swings on her chain: that's how to turn on the spot",
+"Tierra sin nombre": "Nameless land",
+"<b>{}</b>A menos de una legua": "<b>{}</b>Less than a league away",
+"<b>{}</b>A una legua": "<b>{}</b>One league away",
+"<b>{}</b>A unas {} leguas": "<b>{}</b>About {} leagues away",
+"<b>¡Racha!</b>Tanto trapo atraviesa el barco. Arría velas": "<b>A gust!</b>All that canvas throws her broadside. Lower the sails",
+"<b>Amaina</b>Ni una gota en la bodega, pero el rumbo se fue con las rachas": "<b>The storm eases</b>Not a drop in the hold, but the gusts took your heading",
+"Velas llenas: así se anda. W y S: izar o arriar. Soltar los cabos": "Sails full: that's how she flies. W and S: hoist or lower. Let go of the lines",
+"El trapo flamea: oriéntalo con D. Soltar los cabos": "The canvas is luffing: trim it with D. Let go of the lines",
+"El trapo flamea: oriéntalo con A. Soltar los cabos": "The canvas is luffing: trim it with A. Let go of the lines",
+"<b>El trapo flamea</b>Oriéntalo en los cabos de la borda y el barco andará más": "<b>The canvas is luffing</b>Trim it at the lines by the rail and she'll make more way"
 };
