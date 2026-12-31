@@ -83,11 +83,15 @@
   const MEDIA = { tablas: [.42, .339, .294], tarima: [.419, .288, .18], nogal: [.42, .269, .185], piedra: [.419, .325, .253], tierra: [.42, .284, .189], hierba: [.42, .311, .097], corteza: [.414, .356, .25], lino: [.42, .42, .42], cuero: [.33, .33, .33], ...D.DATOS.medias };
   // añadidos de sombreador que se combinan por nombre
   const MOD = {
-    // relieve y foto por proyección: para rocas y muros sin coordenadas
-    roca: { ini: 'uniform sampler2D tRoca; uniform float eRoca, musgo; varying vec3 vRp, vRn;\n vec3 wtri(vec3 n){ vec3 w = pow(abs(n), vec3(5.)); return w / (w.x + w.y + w.z); }\n uniform sampler2D tRocaN; vec3 ntri(vec3 p, vec3 n){ vec3 w = wtri(n); vec2 a = texture2D(tRocaN, p.zy).xy * 2. - 1., b = texture2D(tRocaN, p.xz).xy * 2. - 1., c = texture2D(tRocaN, p.xy).xy * 2. - 1.; return vec3(0., a.y, a.x) * w.x + vec3(b.x, 0., b.y) * w.y + vec3(c.x, c.y, 0.) * w.z; }\n vec3 ftri(vec3 p, vec3 n){ vec3 w = pow(abs(n), vec3(5.)); w /= w.x + w.y + w.z; return texture2D(tRoca, p.zy).rgb * w.x + texture2D(tRoca, p.xz).rgb * w.y + texture2D(tRoca, p.xy).rgb * w.z; }',
+    // piedra por proyección, para rocas y muros sin coordenadas: tres lecturas de color, una mancha ancha que la lluvia estira pared abajo y tres de relieve
+    roca: { ini: 'uniform sampler2D tRoca, tRocaN; uniform float eRoca, musgo; uniform vec3 mRoca; varying vec3 vRp, vRn; vec3 rw_, rq_; float ra_, rm_, mu_;',
       vIni: 'varying vec3 vRp, vRn;', v: '#ifdef USE_INSTANCING\n vRp = (instanceMatrix * vec4(transformed, 1.)).xyz; vRn = mat3(instanceMatrix) * objectNormal;\n#else\n vRp = (modelMatrix * vec4(transformed, 1.)).xyz; vRn = mat3(modelMatrix) * objectNormal;\n#endif',
-      color: 'vec3 rn_ = normalize(vRn); vec3 rk_ = ftri(vRp * eRoca, rn_); vec3 rg_ = ftri(vRp * eRoca * .23, rn_); float rf_ = dot(ftri(vRp * eRoca * 3.7 + 3., rn_), vec3(.33)); rk_ = mix(rk_, rg_, .45); float ra_ = dot(rk_, vec3(.4, .4, .2)); diffuseColor.rgb *= rk_ / .33 * mix(1., rf_ / .33, .38 * smoothstep(16., 5., length(vViewPosition))); diffuseColor.rgb *= .62 + .55 * smoothstep(.16, .42, ra_) + .25 * smoothstep(.2, -.5, -rn_.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.075, .12, .032) * (.5 + ra_ * 2.), musgo * smoothstep(.45, .85, rn_.y + ra_ - .3));',
-      normal: 'normal = relieve_(normal, ra_ * .05, -vViewPosition); { vec3 nd_ = ntri(vRp * eRoca, rn_) + ntri(vRp * eRoca * 3.7 + 3., rn_) * .32; normal = normalize(normal + mat3(viewMatrix) * nd_ * .85); }' },
+      color: `vec3 rn_ = normalize(vRn); rw_ = pow(abs(rn_), vec3(5.)); rw_ /= rw_.x + rw_.y + rw_.z; rq_ = vRp * eRoca; vec3 rk_ = (texture2D(tRoca, rq_.zy).rgb * rw_.x + texture2D(tRoca, rq_.xz + .5).rgb * rw_.y + texture2D(tRoca, rq_.xy + .25).rgb * rw_.z) / mRoca;
+       rm_ = texture2D(tRoca, rq_.xz * .17 + rq_.y * vec2(.041, .023) + .37).g / mRoca.g; ra_ = rk_.g; float rc_ = smoothstep(10., 46., length(fwidth(rn_)) / max(length(fwidth(vRp)), 1e-5));
+       diffuseColor.rgb *= rk_ * vec3(1.2, 1., .8) * mix(.82, 1.2, smoothstep(.5, 1.45, rm_)) * (.9 + .2 * smoothstep(-.4, .7, rn_.y)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + .03, rc_ * .55);
+       mu_ = musgo * smoothstep(.5, .86, rn_.y * .75 + rm_ * .42 - ra_ * .34 + .1) * (1. - rc_ * .6); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.065, .115, .026), vec3(.2, .24, .05), smoothstep(.5, 1.3, ra_ * rm_)) * (.6 + .55 * ra_), mu_);`,
+      normal: `{ vec3 a_ = texture2D(tRocaN, rq_.zy).xyz, b_ = texture2D(tRocaN, rq_.xz + .5).xyz, c_ = texture2D(tRocaN, rq_.xy + .25).xyz; a_.xy = a_.xy * 2. - 1.; b_.xy = b_.xy * 2. - 1.; c_.xy = c_.xy * 2. - 1.;
+       normal = normalize(normal + mat3(viewMatrix) * (vec3(0., a_.y, a_.x) * rw_.x + vec3(b_.x, 0., b_.y) * rw_.y + vec3(c_.x, c_.y, 0.) * rw_.z) * (1.15 - .7 * mu_)); roughnessFactor = clamp(roughnessFactor + (dot(vec3(a_.z, b_.z, c_.z), rw_) - .5) * .7, .04, 1.); }` },
     // desgaste: ninguna superficie es de un solo color. Mugre en manchas grandes, grano fino y rozaduras
     uso: { ini: 'uniform sampler2D tUso; uniform vec4 uso; uniform float uCanto; varying vec3 vUp, vUn; vec3 utri(vec3 p, vec3 n){ vec3 w = pow(abs(n), vec3(4.)); w /= w.x + w.y + w.z; return texture2D(tUso, p.zy).rgb * w.x + texture2D(tUso, p.xz).rgb * w.y + texture2D(tUso, p.xy).rgb * w.z; }\n float ug_, uf_, uc_;',
       vIni: 'varying vec3 vUp, vUn;', v: '#ifdef USE_INSTANCING\n vUp = (instanceMatrix * vec4(transformed, 1.)).xyz; vUn = mat3(instanceMatrix) * objectNormal;\n#else\n vUp = transformed; vUn = objectNormal;\n#endif',
@@ -150,7 +154,7 @@
       const q = MEDIA[tex]; m.map = pon(tex + '_c'); m.color.setRGB(m.color.r / D.mez(q[0], .32, alma), m.color.g / D.mez(q[1], .32, alma), m.color.b / D.mez(q[2], .32, alma));
       if (D.DATOS.tex[tex + '_n'] && !D.baja) { m.normalMap = pon(tex + '_n'); m.normalScale.set(relieve, relieve); }
     }
-    let u = unif; if (mods.includes('roca')) u = { tRoca: { value: D.tex('piedra_c') }, tRocaN: { value: D.tex('piedra_n') }, eRoca: { value: 1 / metrosRoca }, musgo: { value: musgo }, ...unif };
+    let u = unif; if (mods.includes('roca')) u = { tRoca: { value: D.tex('roca_c') }, tRocaN: { value: D.tex('roca_n') }, mRoca: { value: D.v3(...MEDIA.roca) }, eRoca: { value: 1 / metrosRoca }, musgo: { value: musgo }, ...unif };
     // uso: [grano por metro, manchas, grano, relieve]
     if (mods.includes('uso')) u = { tUso: { value: D.tex('uso') }, uCanto: { value: canto }, uso: { value: new THREE.Vector4(...(uso || (/tabl|tari|nog|cort/.test(tex) ? [.8, .3, .1, 0] : tex ? [1.3, .35, .14, .001] : metal > .2 ? [1.5, .36, .3, .0015] : [1.9, .4, .34, .003]))) }, ...u };
     // el relieve viene en rojo y verde (el azul es rugosidad): se reconstruye la z

@@ -88,6 +88,33 @@ def cabo(n=256, K=4):
     return col, relieve(difumina(alt, .7), .022, .62 - .25 * lomo + .2 * (pelo - .5))
 col, nor = cabo(); guarda('cabo_c', col, 82); guarda('cabo_n', nor, 84)
 
+# ---------- roca: facetas talladas, grietas y picaduras; pintada a manchas anchas, sin el grano de las fotos ----------
+def celdas(n, N, wx=0, wy=0, sx=1):
+    """puntos repetidos en 3x3 para que las celdas no tengan costura: distancia a la 1.ª y 2.ª, y cuál es la 1.ª"""
+    from scipy.spatial import cKDTree
+    P = R.random((N, 2)) * [sx, 1]; Q = np.concatenate([P + [i * sx, j] for i in (-1, 0, 1) for j in (-1, 0, 1)])
+    y, x = np.mgrid[0:n, 0:n] / n; x = (x + wx) * sx; y = y + wy; d, k = cKDTree(Q).query(np.dstack([x, y]).reshape(-1, 2), 2)
+    return d[:, 0].reshape(n, n), d[:, 1].reshape(n, n), (k[:, 0] % N).reshape(n, n), x - Q[k[:, 0], 0].reshape(n, n), y - Q[k[:, 0], 1].reshape(n, n)
+def roca(n=1024):
+    alt = np.zeros((n, n)); val = np.zeros((n, n)); grieta = np.zeros((n, n))
+    wx = (ruido(n, 3, 3, 1.3) - .5) * .09 + (banda(n, 8, 24) - .5) * .02; wy = (ruido(n, 3, 3, 1.3) - .5) * .09 + (banda(n, 8, 24) - .5) * .02   # las celdas, torcidas: nada de polígonos rectos
+    for N, pend, peso, tono in [(22, .8, 1., .15), (110, .8, .3, .06)]:
+        d1, d2, k, dx, dy = celdas(n, N, wx, wy); g = R.normal(0, pend, (N, 2)); t = R.random(N)
+        alt += peso * (g[k, 0] * dx + g[k, 1] * dy); val += tono * (t[k] - .5)   # cada celda, un plano inclinado con su tono
+        if N == 22: grieta = suave(.009, .0, d2 - d1) * suave(.5, .72, ruido(n, 3, 3))
+    val = difumina(val, 5); ancho = ruido(n, 2, 2, 1.4); medio = banda(n, 5, 20)
+    pic = np.zeros((n, n)); yy, xx = np.mgrid[0:n, 0:n]
+    for _ in range(120):
+        cx, cy, r = R.uniform(0, n), R.uniform(0, n), R.uniform(1.5, 5) * (1 if R.random() < .9 else 2.4); dx = (xx - cx + n / 2) % n - n / 2; dy = (yy - cy + n / 2) % n - n / 2
+        pic = np.maximum(pic, np.exp(-(dx * dx + (dy * R.uniform(.7, 1.4)) ** 2) / (r * r)))
+    grano = banda(n, 60, 220)
+    v = .56 + val + .2 * (ancho - .5) + .12 * (medio - .5) + .035 * (grano - .5) - .24 * grieta - .13 * pic
+    alt = difumina(alt, 2.5); luz = alt; v += .55 * (luz - difumina(luz, 9))   # las aristas de las facetas, un punto más claras
+    t = ruido(n, 1.6, 1.6)[..., None]; col = np.clip(v, 0, 1)[..., None] * (np.array([1.07, 1., .9]) * t + np.array([.98, 1., 1.0]) * (1 - t))
+    h = difumina(alt * .05 - .012 * grieta - .012 * pic + .002 * (grano - .5) + .004 * (medio - .5), 1.1)
+    return col, relieve(h, .16, .5 + .22 * grieta + .2 * pic - .12 * (ancho - .5) + .08 * (grano - .5))
+col, nor = roca(); guarda('roca_c', col, 72); guarda('roca_n', nor, 66, 512)
+
 # ---------- relieve de la tarima, de su foto: lo oscuro son juntas y grietas ----------
 src = dict(re.findall(r'"(\w+)": "data:image/webp;base64,([^"]+)"', open(ENT).read()))
 def de_foto(nombre, lado, fuerza, fino=.35):
