@@ -88,8 +88,8 @@
       vIni: 'varying vec3 vRp, vRn;', v: '#ifdef USE_INSTANCING\n vRp = (instanceMatrix * vec4(transformed, 1.)).xyz; vRn = mat3(instanceMatrix) * objectNormal;\n#else\n vRp = (modelMatrix * vec4(transformed, 1.)).xyz; vRn = mat3(modelMatrix) * objectNormal;\n#endif',
       color: `vec3 rn_ = normalize(vRn); rw_ = pow(abs(rn_), vec3(5.)); rw_ /= rw_.x + rw_.y + rw_.z; rq_ = vRp * eRoca; vec3 rk_ = (texture2D(tRoca, rq_.zy).rgb * rw_.x + texture2D(tRoca, rq_.xz + .5).rgb * rw_.y + texture2D(tRoca, rq_.xy + .25).rgb * rw_.z) / mRoca;
        rm_ = texture2D(tRoca, rq_.xz * .17 + rq_.y * vec2(.041, .023) + .37).g / mRoca.g; ra_ = rk_.g; float rc_ = smoothstep(10., 46., length(fwidth(rn_)) / max(length(fwidth(vRp)), 1e-5));
-       diffuseColor.rgb *= rk_ * vec3(1.2, 1., .8) * mix(.82, 1.2, smoothstep(.5, 1.45, rm_)) * (.9 + .2 * smoothstep(-.4, .7, rn_.y)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + .03, rc_ * .55);
-       mu_ = musgo * smoothstep(.5, .86, rn_.y * .75 + rm_ * .42 - ra_ * .34 + .1) * (1. - rc_ * .6); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.065, .115, .026), vec3(.2, .24, .05), smoothstep(.5, 1.3, ra_ * rm_)) * (.6 + .55 * ra_), mu_);`,
+       diffuseColor.rgb *= rk_ * mix(.9, 1.15, smoothstep(.5, 1.45, rm_)) * (.9 + .2 * smoothstep(-.4, .7, rn_.y)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + .03, rc_ * .55);
+       mu_ = musgo * smoothstep(.46, .9, rn_.y * .75 + rm_ * .42 - ra_ * .34 + .1) * (1. - rc_ * .6); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.065, .115, .026), vec3(.2, .24, .05), smoothstep(.5, 1.3, ra_ * rm_)) * (.6 + .55 * ra_), mu_);`,
       normal: `{ vec3 a_ = texture2D(tRocaN, rq_.zy).xyz, b_ = texture2D(tRocaN, rq_.xz + .5).xyz, c_ = texture2D(tRocaN, rq_.xy + .25).xyz; a_.xy = a_.xy * 2. - 1.; b_.xy = b_.xy * 2. - 1.; c_.xy = c_.xy * 2. - 1.;
        normal = normalize(normal + mat3(viewMatrix) * (vec3(0., a_.y, a_.x) * rw_.x + vec3(b_.x, 0., b_.y) * rw_.y + vec3(c_.x, c_.y, 0.) * rw_.z) * (1.15 - .7 * mu_)); roughnessFactor = clamp(roughnessFactor + (dot(vec3(a_.z, b_.z, c_.z), rw_) - .5) * .7, .04, 1.); }` },
     // desgaste: ninguna superficie es de un solo color. Mugre en manchas grandes, grano fino y rozaduras
@@ -101,7 +101,11 @@
     // brillo: el cielo (o la lumbre, bajo cubierta) reflejado en lo pulido. Sin él el metal sale negro y el barniz, mate
     brillo: { ini: 'uniform vec3 uBriA, uBriB; uniform float uBriD;', luz: '{ vec3 bv_ = normalize(vViewPosition), br_ = (vec4(reflect(-bv_, normal), 0.) * viewMatrix).xyz; float bg_ = roughnessFactor * roughnessFactor; vec3 be_ = mix(uBriA * vec3(.4, .33, .26), mix(uBriA, uBriB, smoothstep(0., .7, br_.y)), smoothstep(-.2 - bg_, .1 + bg_, br_.y)) + vec3(.34, .19, .08) * uBriD * (.6 + .4 * br_.y); be_ = mix(be_, vec3(dot(be_, vec3(.3, .5, .2))) * vec3(1.06, .98, .86), min(1., .45 + 1.5 * metalnessFactor)); vec3 bs_ = mix(vec3(.04), diffuseColor.rgb, metalnessFactor); totalEmissiveRadiance += be_ * (bs_ + (max(vec3(1. - roughnessFactor), bs_) - bs_) * .5 * pow(1. - clamp(abs(dot(normalize(vNormal), bv_)), 0., 1.), 5.)) * (1. - .45 * roughnessFactor); }' },
     // hojas: dejan pasar la luz a contraluz y se mecen
-    hoja: { ini: 'uniform vec3 uSolV, uSolC; uniform float uContra;', luz: 'totalEmissiveRadiance += diffuseColor.rgb * uSolC * uContra * (.35 + .65 * pow(max(dot(normalize(-vViewPosition), uSolV), 0.), 3.));' },
+    hoja: { ini: 'uniform vec3 uSolV, uSolC; uniform float uContra; varying vec3 vHt;', vIni: 'varying vec3 vHt;',
+      // cada planta, un verde algo distinto: más amarillo, más azulado, más oscuro
+      v: '#ifdef USE_INSTANCING\n { vec2 o_ = instanceMatrix[3].xz; float a_ = fract(sin(dot(o_, vec2(12.9898, 78.233))) * 43758.5453), b_ = fract(a_ * 57.31); vHt = mix(vec3(.8, .96, 1.06), vec3(1.24, 1.07, .68), a_ * a_ * (3. - 2. * a_)) * (.76 + .4 * b_); }\n#else\n vHt = vec3(1.);\n#endif',
+      color: 'diffuseColor.rgb *= vHt;',
+      luz: 'totalEmissiveRadiance += diffuseColor.rgb * vec3(1.35, 1.12, .45) * uSolC * uContra * (.3 + .9 * pow(max(dot(normalize(-vViewPosition), uSolV), 0.), 3.));' },
     mece: { vIni: 'uniform float uT, uVi;', v: ` { vec3 b_ = vec3(0.);
       #ifdef USE_INSTANCING
        b_ = instanceMatrix[3].xyz;
@@ -138,14 +142,15 @@
   };
   const hechos = {};
   // recetas: lo que se repite por todo el juego se define aquí una vez, lo pida quien lo pida
-  const RECETA = { cabo: { tex: 'cabo', color: 0x58472f, metros: .11, rug: .95, relieve: 1.4, uso: [1.3, .3, .1, 0] }, cuerdaP: { tex: 'cabo', color: 0x9a7a4a, metros: .11, rug: .95, relieve: 1.4, uso: [1.3, .3, .1, 0] }, cordel: { tex: 'cabo', color: 0x8a6a3a, metros: .03, rug: .95, uso: 0 },
+  const PAJA = { id: 'paja', vIni: 'varying vec3 vPj;', v: 'vPj = position;', ini: 'varying vec3 vPj;' + D.GLSL, color: '{ float h_ = ru2(vec2(vPj.x * 70., vPj.z * 3. + vPj.y * 3.)), g_ = ru2(vec2(vPj.x * 19., vPj.z * 1.3)), f_ = fract((vPj.z + vPj.y * 1.3) * 2.6 + g_ * .35); diffuseColor.rgb *= (.55 + .5 * h_ + .3 * g_) * mix(.5, 1.12, smoothstep(0., .45, f_)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.7, .95, .45), smoothstep(.4, .8, fb2(vPj.xz * .9)) * .6); }' };
+  const RECETA = { lonaV: { tex: 'lino', metros: .3, color: 0xc2b08a, rug: 1, side: 2, uso: [.45, .3, .06, 0] }, pajaR: { color: 0x8c8052, rug: 1, side: 2, uso: 0, extra: PAJA }, hojaP: { color: 0x7c7844, rug: .9, side: 2, uso: 0, extra: PAJA }, huesoB: { color: 0xe6dcc2, rug: .55, uso: [1.1, .32, .12, .001] }, cabo: { tex: 'cabo', color: 0x58472f, metros: .11, rug: .95, relieve: 1.4, uso: [1.3, .3, .1, 0] }, cuerdaP: { tex: 'cabo', color: 0x9a7a4a, metros: .11, rug: .95, relieve: 1.4, uso: [1.3, .3, .1, 0] }, cordel: { tex: 'cabo', color: 0x8a6a3a, metros: .03, rug: .95, uso: 0 },
     hierro: { color: 0x3b3937, rug: .5, metal: .5, uso: [1.3, .5, .28, .002], canto: .7 }, hierroI: { color: 0x45454a, rug: .5, metal: .5, uso: [1.3, .5, .28, .002], canto: .7 }, hierroT: { uso: [1.3, .5, .28, .002] },
     laton: { rug: .3, metal: .62, uso: [1.6, .4, .16, .0005] }, latonL: { rug: .28, metal: .6, uso: [1.6, .4, .16, .0005] }, oro: { rug: .3, metal: .68, uso: [1.5, .36, .16, .0005] }, bronce: { rug: .34, metal: .62, uso: [1.6, .45, .2, .0015] }, bronceE: { metal: .55, uso: [1.6, .45, .2, .0015] }, acero: { metal: .6, uso: [2.4, .3, .4, .002] } };
   // D.mat('nombre', { tex, color, metros, relieve, rug, metal, mods, ... }): se crea una vez y se reutiliza
   D.mat = (nombre, o = {}) => {
     if (hechos[nombre]) return hechos[nombre];
     const rc = RECETA[nombre] || RECETA[nombre.replace(/[CR]$/, '')]; if (rc) o = { ...o, ...rc };
-    const { tex, color = 0xffffff, metros = 1, relieve = 1, rug = .85, metal = 0, mods: _, unif, extra, alma = .35, giro = 0, metrosRoca = 2.4, musgo = 0, uso, canto = 1, ...resto } = o; let mods = o.mods || [];
+    const { tex, color = 0xffffff, metros = 1, relieve = 1, rug = .85, metal = 0, mods: _, unif, extra, alma = .35, giro = 0, metrosRoca = 2.4, musgo = 0, texRoca = 'roca', tinte = [1.2, 1, .8], uso, canto = 1, ...resto } = o; let mods = o.mods || [];
     if (!D.baja && uso !== 0 && !mods.includes('roca') && !resto.map) mods = [...mods, 'uso'];
     if (!mods.includes('roca') && !resto.transparent && (D.baja ? metal > .2 : metal > 0 || rug < .9)) mods = [...mods, 'brillo'];
     const m = new THREE.MeshStandardMaterial({ color, roughness: rug, metalness: metal, ...resto }); m.name = nombre;
@@ -154,7 +159,7 @@
       const q = MEDIA[tex]; m.map = pon(tex + '_c'); m.color.setRGB(m.color.r / D.mez(q[0], .32, alma), m.color.g / D.mez(q[1], .32, alma), m.color.b / D.mez(q[2], .32, alma));
       if (D.DATOS.tex[tex + '_n'] && !D.baja) { m.normalMap = pon(tex + '_n'); m.normalScale.set(relieve, relieve); }
     }
-    let u = unif; if (mods.includes('roca')) u = { tRoca: { value: D.tex('roca_c') }, tRocaN: { value: D.tex('roca_n') }, mRoca: { value: D.v3(...MEDIA.roca) }, eRoca: { value: 1 / metrosRoca }, musgo: { value: musgo }, ...unif };
+    let u = unif; if (mods.includes('roca')) u = { tRoca: { value: D.tex(texRoca + '_c') }, tRocaN: { value: D.tex(texRoca + '_n') }, mRoca: { value: D.v3(...MEDIA[texRoca].map((m, i) => m / tinte[i])) }, eRoca: { value: 1 / metrosRoca }, musgo: { value: musgo }, ...unif };
     // uso: [grano por metro, manchas, grano, relieve]
     if (mods.includes('uso')) u = { tUso: { value: D.tex('uso') }, uCanto: { value: canto }, uso: { value: new THREE.Vector4(...(uso || (/tabl|tari|nog|cort/.test(tex) ? [.8, .3, .1, 0] : tex ? [1.3, .35, .14, .001] : metal > .2 ? [1.5, .36, .3, .0015] : [1.9, .4, .34, .003]))) }, ...u };
     // el relieve viene en rojo y verde (el azul es rugosidad): se reconstruye la z
