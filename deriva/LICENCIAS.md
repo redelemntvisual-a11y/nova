@@ -8,6 +8,7 @@
 | Madera con veta, cabo, máscara de desgaste y relieve de la tarima (`datos/materiales.js`) | Hechas por código con `herramientas/materiales.py` | Propias del juego |
 | Malla y esqueleto de partida de los personajes (`datos/gente.js`) | MakeHuman | CC0 1.0 |
 | Letra IM Fell English (`datos/letra.css`) | Igino Marini | SIL Open Font License 1.1 |
+| Letra Cinzel Decorative (`datos/letra.css`; con ella está hecho, recompuesto y gastado, el rótulo de `index.html`) | Natanael Gama | SIL Open Font License 1.1 |
 
 El resto (isla, barco, templo, mar, cielo, ropa, máscaras, música, efectos, textos e historia) está hecho para DERIVA. No hay ninguna grabación de sonido.
 
